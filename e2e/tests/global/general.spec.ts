@@ -123,7 +123,7 @@ test('default empty item rows on the expense form', async ({ page }) => {
   await page.goto('/transaction/add')
   await expect(page.locator('.expense-item')).toHaveCount(0)
   await expect(page.getByText('Click "Add Item" to add items from the receipt.')).toBeVisible()
-  // Out-of-range numbers are clamped by the server.
+  // The stored 0 is what the form shows (out-of-range numbers: tests/test_settings.py).
   await page.goto('/settings?tab=general')
   await expect(page.getByLabel('Default empty item rows')).toHaveValue('0')
 })

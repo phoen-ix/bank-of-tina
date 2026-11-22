@@ -333,6 +333,41 @@ def test_settings_load_once_per_request(app, client, make_user):
         assert get_setting('currency_symbol') == '$'
 
 
+def test_out_of_range_numbers_are_clamped(client, app):
+    # The forms' min/max stop a person; a crafted post is clamped by the server.
+    with app.app_context():
+        from helpers import get_setting
+
+        def stored(*keys):
+            return [get_setting(k) for k in keys]
+
+        client.post('/settings/general', data={'default_item_rows': '99', 'recent_transactions_count': '-5'})
+        assert stored('default_item_rows', 'recent_transactions_count') == ['20', '0']
+        client.post('/settings/schedule', data={'schedule_hour': '30', 'schedule_minute': '-1'})
+        assert stored('schedule_hour', 'schedule_minute') == ['23', '0']
+        client.post(
+            '/settings/common-auto',
+            data={
+                'common_auto_hour': '-3',
+                'common_auto_minute': '75',
+                'common_items_threshold': '0',
+                'common_descriptions_threshold': '-2',
+                'common_prices_threshold': '0',
+            },
+        )
+        assert stored(
+            'common_auto_hour',
+            'common_auto_minute',
+            'common_items_threshold',
+            'common_descriptions_threshold',
+            'common_prices_threshold',
+        ) == ['0', '59', '1', '1', '1']
+        client.post('/settings/backup', data={'backup_keep': '0', 'backup_hour': '24', 'backup_minute': '60'})
+        assert stored('backup_keep', 'backup_hour', 'backup_minute') == ['1', '23', '59']
+        client.post('/settings/backup', data={'backup_keep': '999'})
+        assert stored('backup_keep') == ['365']
+
+
 def test_free_text_is_clipped_to_its_column(client, app):
     # SQLite stores any length; MariaDB's strict mode refuses an over-long value with a 500
     # (the e2e suite shows that). Here: what is stored fits, and a second add is no duplicate.

@@ -34,7 +34,7 @@ def test_analytics_data_with_transactions(client, app, make_user):
         response = client.get('/analytics/data')
         assert response.status_code == 200
         data = response.get_json()
-        assert data['meta']['transaction_count'] >= 1
+        assert data['meta']['transaction_count'] == 1
 
 
 def test_analytics_data_user_filter(client, app, make_user):
@@ -62,11 +62,22 @@ def test_analytics_data_date_range(client, app, make_user):
                 'date': '2020-01-01T12:00',
             },
         )
+        for when in ('2018-12-31T12:00', '2021-01-01T12:00'):
+            client.post(
+                '/transaction/add',
+                data={
+                    'transaction_type': 'deposit',
+                    'user_id': user.id,
+                    'amount': '1',
+                    'description': 'x',
+                    'date': when,
+                },
+            )
 
-        response = client.get('/analytics/data?date_from=2019-01-01&date_to=2020-12-31')
+        response = client.get(f'/analytics/data?users={user.id}&date_from=2019-01-01&date_to=2020-12-31')
         assert response.status_code == 200
         data = response.get_json()
-        assert data['meta']['transaction_count'] >= 1
+        assert data['meta']['transaction_count'] == 1
 
 
 def test_balance_history_reverses_only_later_transactions(client, app, make_user):

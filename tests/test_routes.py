@@ -208,9 +208,15 @@ def test_search_text_query(client, app, make_user):
                 'date': '',
             },
         )
+        client.post(
+            '/transaction/add',
+            data={'transaction_type': 'deposit', 'user_id': str(user.id), 'amount': '5', 'description': 'OtherTerm'},
+        )
         response = client.get('/search?q=UniqueSearchTerm')
         assert response.status_code == 200
-        assert b'UniqueSearchTerm' in response.data
+        # The query is echoed in the search boxes: look at the result rows.
+        assert b'<td>UniqueSearchTerm</td>' in response.data
+        assert b'<td>OtherTerm</td>' not in response.data
 
 
 def test_search_type_filter(client, app, make_user):
@@ -248,9 +254,21 @@ def test_search_date_range(client, app, make_user):
                 'date': '2024-06-15T10:00',
             },
         )
+        for day in ('2024-05-31T10:00', '2024-07-01T10:00'):
+            client.post(
+                '/transaction/add',
+                data={
+                    'transaction_type': 'deposit',
+                    'user_id': str(user.id),
+                    'amount': '1',
+                    'description': 'Outside',
+                    'date': day,
+                },
+            )
         response = client.get('/search?date_from=2024-06-01&date_to=2024-06-30')
         assert response.status_code == 200
-        assert b'DateTest' in response.data
+        assert b'<td>DateTest</td>' in response.data
+        assert b'<td>Outside</td>' not in response.data
 
 
 def test_search_amount_range(client, app, make_user):
@@ -266,9 +284,20 @@ def test_search_amount_range(client, app, make_user):
                 'date': '',
             },
         )
+        for amount in ('39', '61'):
+            client.post(
+                '/transaction/add',
+                data={
+                    'transaction_type': 'deposit',
+                    'user_id': str(user.id),
+                    'amount': amount,
+                    'description': 'Outside',
+                },
+            )
         response = client.get('/search?amount_min=40&amount_max=60')
         assert response.status_code == 200
-        assert b'AmountTest' in response.data
+        assert b'<td>AmountTest</td>' in response.data
+        assert b'<td>Outside</td>' not in response.data
 
 
 def test_user_detail_page(client, app, make_user):

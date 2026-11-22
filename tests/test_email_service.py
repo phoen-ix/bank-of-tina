@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal
 
 
@@ -9,7 +10,7 @@ def test_build_email_html_with_user(app, make_user):
         html = build_email_html(user)
         assert 'EmailUser' in html
         assert 'Bank of Tina' in html
-        assert '42' in html
+        assert '>€42.00</h2>' in html
 
 
 def test_build_admin_summary_email(app, make_user):
@@ -41,7 +42,7 @@ def test_build_backup_status_email(app):
         html = build_backup_status_email(True, 'bot_backup_2024_01_01.tar.gz', 5, 1)
         assert 'Backup completed successfully' in html
         assert 'bot_backup_2024_01_01.tar.gz' in html
-        assert '5' in html
+        assert re.search(r'Backups kept</td>\s*<td[^>]*>5</td>', html)
 
         html_fail = build_backup_status_email(False, 'mysqldump failed', 0, 0)
         assert 'Backup failed' in html_fail

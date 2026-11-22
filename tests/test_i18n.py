@@ -65,7 +65,7 @@ def test_tx_type_filter_translates(app, client, clean_db):
     # English mode — badge should show 'deposit'
     resp = client.get('/')
     html = resp.data.decode()
-    assert 'deposit' in html
+    assert '<span class="badge bg-info">deposit</span>' in html
 
     # Switch to German via settings POST
     client.post(
@@ -85,7 +85,7 @@ def test_tx_type_filter_translates(app, client, clean_db):
 
     resp = client.get('/')
     html = resp.data.decode()
-    assert 'Einzahlung' in html
+    assert '<span class="badge bg-info">Einzahlung</span>' in html
 
 
 def test_language_post_saves_setting(app, client, clean_db):

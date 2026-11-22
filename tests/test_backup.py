@@ -157,8 +157,13 @@ def test_restore_requires_dump(app, backup_dir, monkeypatch):
 
 
 def test_restore_ignores_unexpected_members(app, backup_dir, monkeypatch, tmp_path):
+    import tempfile
+
     import backup_service
 
+    # The archive is unpacked into a TemporaryDirectory: let it be made in tmp_path,
+    # so that '..' lands where the asserts look.
+    monkeypatch.setattr(tempfile, 'tempdir', str(tmp_path))
     monkeypatch.setattr(backup_service.subprocess, 'run', FakeDb())
     _make_archive(
         backup_dir / 'bot_backup_2026_01_01_00-00-00.tar.gz',

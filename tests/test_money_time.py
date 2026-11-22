@@ -65,16 +65,25 @@ def test_expense_owed_by_nobody_is_rejected(client, app, make_user, backup_dir):
 
 def test_expense_rejects_unknown_debtor_and_bad_json(client, app, make_user):
     with app.app_context():
+        from extensions import db
+        from models import Transaction
+
         buyer = make_user()
-        assert _expense(client, buyer, [{'name': 'X', 'price': '1', 'debtor_id': '999'}]).status_code == 302
+        response = _expense(client, buyer, [{'name': 'X', 'price': '1', 'debtor_id': '999'}])
+        assert response.headers['Location'] == '/transaction/add'
         response = client.post(
             '/transaction/add', data={'transaction_type': 'expense', 'buyer_id': str(buyer.id), 'items_json': '{nope'}
         )
-        assert response.status_code == 302
+        assert response.headers['Location'] == '/transaction/add'
+        assert db.session.execute(db.select(Transaction)).first() is None
+        assert _balance(buyer.id) == Decimal('0')
 
 
 def test_deposit_input_errors_do_not_500(client, app, make_user):
     with app.app_context():
+        from extensions import db
+        from models import Transaction
+
         user = make_user()
         for data in (
             {'user_id': ''},
@@ -86,8 +95,9 @@ def test_deposit_input_errors_do_not_500(client, app, make_user):
             {'user_id': str(user.id), 'amount': ''},
         ):
             response = client.post('/transaction/add', data={'transaction_type': 'deposit', 'amount': '5', **data})
-            assert response.status_code == 302, data
+            assert response.headers['Location'] == '/transaction/add', data
         assert _balance(user.id) == Decimal('0')
+        assert db.session.execute(db.select(Transaction)).first() is None
 
 
 def test_amount_rounding_does_not_drift(client, app, make_user):
