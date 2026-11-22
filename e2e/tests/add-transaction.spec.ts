@@ -213,4 +213,17 @@ test.describe('deposit and withdrawal', () => {
     body = await app.post('/transaction/add', { transaction_type: 'expense', buyer_id: '', items_json: '[]' }, { error: true })
     expect(body).toContain('Please select a user.')
   })
+
+  test('a form left open while its member is deactivated is refused, nothing is booked', async ({ page, app }) => {
+    const u = await app.addUser()
+    await page.goto('/transaction/add?type=deposit')
+    const dep = page.locator('#deposit')
+    await dep.getByLabel('User').selectOption({ label: u.name })
+    await dep.getByLabel('Amount (€)').fill('5')
+    await app.post(`/user/${u.id}/toggle-active`, {}) // meanwhile, on another screen
+    await dep.getByRole('button', { name: 'Add Money' }).click()
+    await expectToast(page, `${u.name} is deactivated. Reactivate them under Settings → Users to add a transaction.`)
+    await expect(page).toHaveURL(/\/transaction\/add$/)
+    expect(await app.balance(u)).toBe('€0.00')
+  })
 })

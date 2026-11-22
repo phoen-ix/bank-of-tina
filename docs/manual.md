@@ -89,7 +89,7 @@ The common tasks step by step, every Settings tab at a glance, operations, maint
 ## Managing Users
 1. **Settings** → **Users** tab
 2. Active users are shown in an **Active Users** list; deactivated users appear in a separate **Deactivated Users** list (hidden when no deactivated users exist)
-3. Click **Deactivate** to move a user to the deactivated list, or **Reactivate** to restore them to the active list
+3. Click **Deactivate** to move a user to the deactivated list, or **Reactivate** to restore them to the active list. A deactivated user can't be part of a new transaction (reactivate them first); transactions that already name them can still be edited
 4. Click a user's name to open their detail page, then **Edit User** to change their name, email, member-since date, or email preferences
 
 <img src="screenshots/user-detail.png" alt="User detail page with balance and transaction history" width="800">

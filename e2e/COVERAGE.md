@@ -16,7 +16,7 @@ per-client rate limit.
 
 **Items: 150 · ✅ 148 · ❌ 2** (both (c), covered by pytest). `tests/test_lists_agree.py` checks the route rows
 against `app.url_map` and these counts against the rows.
-Tests: `npx playwright test --list` (114 tests in 16 files, including the setup step). File names below are relative to
+Tests: `npx playwright test --list` (115 tests in 16 files, including the setup step). File names below are relative to
 `e2e/tests/`. "sweep" = `sweep.spec.ts › visitor (no login) › …`.
 
 ## 1. Routes (`flask routes`) × visitor
@@ -101,7 +101,7 @@ Tests: `npx playwright test --list` (114 tests in 16 files, including the setup 
 | 71 | Autocomplete datalists (items, descriptions, prices) | ✅ add-transaction.spec.ts › expense › autocomplete suggestions come from the common lists |
 | 72 | Deposit / withdrawal forms, overdraw, notes | ✅ add-transaction.spec.ts › deposit and withdrawal › deposit then withdrawal move the balance |
 | 73 | Amount validation (not a number, zero, negative, exponent) | ✅ add-transaction.spec.ts › deposit and withdrawal › invalid amounts are refused and change nothing |
-| 74 | Tampered forms (unknown user, unknown type, no buyer) | ✅ add-transaction.spec.ts › deposit and withdrawal › tampered forms: unknown user and unknown type |
+| 74 | Tampered or stale forms (unknown user, unknown type, no buyer, a member deactivated meanwhile) | ✅ add-transaction.spec.ts › deposit and withdrawal › tampered forms: unknown user and unknown type; add-transaction.spec.ts › deposit and withdrawal › a form left open while its member is deactivated is refused, nothing is booked |
 | 75 | Month view: day headers, items/notes row, receipt button, totals per type | ✅ transactions.spec.ts › month view: day groups, details, totals per type, user links |
 | 76 | Month view: previous/next, jump month/year selects, next disabled on current month | ✅ transactions.spec.ts › month navigation: previous/next, jump selects, current month |
 | 77 | Month view: empty month | ✅ transactions.spec.ts › empty month |

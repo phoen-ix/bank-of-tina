@@ -79,6 +79,32 @@ def test_expense_rejects_unknown_debtor_and_bad_json(client, app, make_user):
         assert _balance(buyer.id) == Decimal('0')
 
 
+def test_add_refuses_an_inactive_member_in_every_role(client, app, make_user):
+    # The add form lists active members only; a crafted or stale form must not book on a deactivated one.
+    # Editing a transaction that already names one stays possible (test_visibility_people.py).
+    with app.app_context():
+        from extensions import db
+        from models import Transaction
+
+        ann, ivo = make_user(name='Ann'), make_user(name='Ivo', is_active=False)
+        forms = [
+            {'transaction_type': kind, 'user_id': str(ivo.id), 'amount': '5'} for kind in ('deposit', 'withdrawal')
+        ]
+        forms += [
+            {
+                'transaction_type': 'expense',
+                'buyer_id': str(buyer.id),
+                'items_json': json.dumps([{'name': 'Tea', 'price': '5', 'debtor_id': str(debtor.id)}]),
+            }
+            for buyer, debtor in ((ivo, ann), (ann, ivo))
+        ]
+        for form in forms:
+            page = client.post('/transaction/add', data=form, follow_redirects=True).text
+            assert 'Ivo is deactivated. Reactivate them under Settings → Users to add a transaction.' in page, form
+        assert db.session.execute(db.select(Transaction)).first() is None
+        assert _balance(ann.id) == _balance(ivo.id) == Decimal('0')
+
+
 def test_deposit_input_errors_do_not_500(client, app, make_user):
     with app.app_context():
         from extensions import db

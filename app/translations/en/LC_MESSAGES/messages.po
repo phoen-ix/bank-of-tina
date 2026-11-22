@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-07 06:45+0000\n"
+"POT-Creation-Date: 2026-11-22 10:49+0000\n"
 "PO-Revision-Date: 2026-03-07 16:54+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -18,611 +18,618 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/app.py:133
+#: app/app.py:138
 msgid "The form has expired. Please reload the page."
 msgstr ""
 
-#: app/app.py:134
+#: app/app.py:139
 msgid "The form has expired. Please submit it again."
 msgstr ""
 
-#: app/app.py:142
+#: app/app.py:147
 msgid "Too many requests. Please wait and try again."
 msgstr ""
 
-#: app/app.py:175
+#: app/app.py:182
 msgid "deposit"
 msgstr ""
 
-#: app/app.py:176
+#: app/app.py:183
 msgid "withdrawal"
 msgstr ""
 
-#: app/app.py:177
+#: app/app.py:184
 msgid "expense"
 msgstr ""
 
-#: app/backup_service.py:152
+#: app/backup_service.py:150
 msgid "The archive does not contain a database dump."
 msgstr ""
 
-#: app/backup_service.py:156
+#: app/backup_service.py:154
 #, python-format
 msgid "Could not create a safety backup of the current data: %(err)s"
 msgstr ""
 
-#: app/backup_service.py:170
+#: app/backup_service.py:168
 #, python-format
 msgid "Database restore failed: %(err)s"
 msgstr ""
 
-#: app/backup_service.py:210
+#: app/backup_service.py:208
 msgid "The uploaded file is not a backup archive."
 msgstr ""
 
-#: app/backup_service.py:217
+#: app/backup_service.py:215
 msgid "The uploaded backup could not be saved."
 msgstr ""
 
-#: app/backup_service.py:257
+#: app/backup_service.py:261
 msgid "Backup completed successfully"
 msgstr ""
 
-#: app/backup_service.py:259
+#: app/backup_service.py:263
 msgid "File"
 msgstr ""
 
-#: app/backup_service.py:261
+#: app/backup_service.py:265
 msgid "Backups kept"
 msgstr ""
 
-#: app/backup_service.py:265
+#: app/backup_service.py:269
 msgid "Pruned"
 msgstr ""
 
-#: app/backup_service.py:266
+#: app/backup_service.py:270
 #, python-format
 msgid "%(count)d old backup(s) deleted"
 msgstr ""
 
-#: app/backup_service.py:270
+#: app/backup_service.py:274
 msgid "Backup failed"
 msgstr ""
 
-#: app/backup_service.py:272
+#: app/backup_service.py:276
 msgid "Error"
 msgstr ""
 
-#: app/backup_service.py:281
+#: app/backup_service.py:285
 msgid "Scheduled Backup Report"
 msgstr ""
 
-#: app/config.py:102
+#: app/config.py:100
 msgid "Euro"
 msgstr ""
 
-#: app/config.py:103
+#: app/config.py:101
 msgid "US Dollar"
 msgstr ""
 
-#: app/config.py:104
+#: app/config.py:102
 msgid "British Pound"
 msgstr ""
 
-#: app/config.py:105
+#: app/config.py:103
 msgid "Yen / Yuan"
 msgstr ""
 
-#: app/config.py:106
+#: app/config.py:104
 msgid "Swiss Franc"
 msgstr ""
 
-#: app/config.py:107
+#: app/config.py:105
 msgid "Krone"
 msgstr ""
 
-#: app/config.py:108
+#: app/config.py:106
 msgid "Indian Rupee"
 msgstr ""
 
-#: app/config.py:109
+#: app/config.py:107
 msgid "Australian Dollar"
 msgstr ""
 
-#: app/config.py:110
+#: app/config.py:108
 msgid "Canadian Dollar"
 msgstr ""
 
-#: app/config.py:111
+#: app/config.py:109
 msgid "Polish Złoty"
 msgstr ""
 
-#: app/config.py:112
+#: app/config.py:110
 msgid "Brazilian Real"
 msgstr ""
 
-#: app/config.py:113
+#: app/config.py:111
 msgid "Israeli Shekel"
 msgstr ""
 
-#: app/email_service.py:93
+#: app/email_service.py:101
 #, python-format
 msgid "You owe %(sym)s%(amount)s"
 msgstr ""
 
-#: app/email_service.py:96
+#: app/email_service.py:104
 #, python-format
 msgid "You are owed %(sym)s%(amount)s"
 msgstr ""
 
-#: app/email_service.py:99
+#: app/email_service.py:107
 msgid "Your balance is settled"
 msgstr ""
 
-#: app/email_service.py:108 app/email_service.py:113
+#: app/email_service.py:116 app/email_service.py:121
 msgid "System"
 msgstr ""
 
-#: app/email_service.py:137
+#: app/email_service.py:145
 msgid "No recent transactions"
 msgstr ""
 
-#: app/email_service.py:143 app/templates/index.html:51
+#: app/email_service.py:151 app/templates/index.html:51
 msgid "Recent Transactions"
 msgstr ""
 
-#: app/email_service.py:147 app/templates/search.html:99
+#: app/email_service.py:155 app/templates/search.html:99
 msgid "Date"
 msgstr ""
 
-#: app/email_service.py:148 app/templates/add_transaction.html:52
+#: app/email_service.py:156 app/templates/add_transaction.html:52
 #: app/templates/edit_transaction.html:24 app/templates/search.html:101
 #: app/templates/transactions.html:47
 msgid "Description"
 msgstr ""
 
-#: app/email_service.py:149
+#: app/email_service.py:157
 msgid "With"
 msgstr ""
 
-#: app/email_service.py:150 app/templates/add_transaction.html:116
+#: app/email_service.py:158 app/templates/add_transaction.html:116
 #: app/templates/add_transaction.html:158 app/templates/analytics.html:258
 #: app/templates/edit_transaction.html:36 app/templates/search.html:104
 #: app/templates/transactions.html:50
 msgid "Amount"
 msgstr ""
 
-#: app/email_service.py:174
+#: app/email_service.py:187
 msgid "Unsubscribe from these emails"
 msgstr ""
 
-#: app/email_service.py:187
+#: app/email_service.py:202
 msgid "Weekly Balance Update"
 msgstr ""
 
-#: app/email_service.py:195
+#: app/email_service.py:210
 msgid "Current Balance"
 msgstr ""
 
-#: app/email_service.py:239 app/templates/index.html:19
+#: app/email_service.py:259 app/templates/index.html:19
 #: app/templates/settings.html:22 app/templates/settings.html:1353
 #: app/templates/settings.html:1397 app/templates/settings.html:1448
 #: app/templates/user_detail.html:152
 msgid "Email"
 msgstr ""
 
-#: app/email_service.py:247
+#: app/email_service.py:270
 msgid "Admin Summary"
 msgstr ""
 
-#: app/email_service.py:251
+#: app/email_service.py:274
 msgid "All Active Users"
 msgstr ""
 
-#: app/email_service.py:255 app/templates/index.html:18
+#: app/email_service.py:278 app/templates/index.html:18
 #: app/templates/settings.html:1349 app/templates/settings.html:1396
 #: app/templates/settings.html:1447 app/templates/user_detail.html:148
 msgid "Name"
 msgstr ""
 
-#: app/email_service.py:257 app/templates/analytics.html:255
+#: app/email_service.py:280 app/templates/analytics.html:255
 #: app/templates/index.html:20 app/templates/settings.html:1398
 #: app/templates/settings.html:1449
 msgid "Balance"
 msgstr ""
 
-#: app/email_service.py:336
+#: app/email_service.py:362
 msgid "SMTP credentials not configured"
 msgstr ""
 
-#: app/email_service.py:338
+#: app/email_service.py:364
 msgid "SMTP settings are invalid"
 msgstr ""
 
-#: app/email_service.py:341
+#: app/email_service.py:370
 #, python-format
 msgid "The From address %(address)s is not a real address."
 msgstr ""
 
-#: app/email_service.py:382
+#: app/email_service.py:411
 msgid "Email sending is disabled in General settings."
 msgstr ""
 
-#: app/email_service.py:426
+#: app/email_service.py:468
 #, python-format
 msgid "Admin summary to %(name)s: %(err)s"
 msgstr ""
 
-#: app/helpers.py:206 app/helpers.py:221
+#: app/helpers.py:201 app/helpers.py:216
 msgid "Amounts must be greater than zero."
 msgstr ""
 
-#: app/helpers.py:216
+#: app/helpers.py:211
 #, python-format
 msgid "\"%(value)s\" is not a valid amount."
 msgstr ""
 
-#: app/helpers.py:219
+#: app/helpers.py:214
 #, python-format
 msgid "\"%(value)s\" is too large."
 msgstr ""
 
-#: app/scheduler_jobs.py:159
+#: app/scheduler_jobs.py:196
 msgid "Success"
 msgstr ""
 
-#: app/scheduler_jobs.py:159
+#: app/scheduler_jobs.py:196
 msgid "Failed"
 msgstr ""
 
-#: app/routes/main.py:40
+#: app/routes/main.py:69
 msgid "Please select a user."
 msgstr ""
 
-#: app/routes/main.py:45 app/routes/main.py:47
+#: app/routes/main.py:74 app/routes/main.py:77
 msgid "Unknown user."
 msgstr ""
 
-#: app/routes/main.py:57
+#: app/routes/main.py:80
+#, python-format
+msgid ""
+"%(name)s is deactivated. Reactivate them under Settings → Users to add a "
+"transaction."
+msgstr ""
+
+#: app/routes/main.py:91
 msgid "Receipts must be JPG, PNG or PDF files."
 msgstr ""
 
-#: app/routes/main.py:66 app/routes/main.py:68 app/routes/main.py:72
+#: app/routes/main.py:100 app/routes/main.py:102 app/routes/main.py:106
 msgid "The item list could not be read."
 msgstr ""
 
-#: app/routes/main.py:75
+#: app/routes/main.py:109
 msgid "Every item needs a name."
 msgstr ""
 
-#: app/routes/main.py:131
+#: app/routes/main.py:169
 msgid "Name and email are required!"
 msgstr ""
 
-#: app/routes/main.py:133
+#: app/routes/main.py:171
 #, python-format
 msgid "Name and email can be at most %(max)d characters."
 msgstr ""
 
-#: app/routes/main.py:135
+#: app/routes/main.py:173
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: app/routes/main.py:141
+#: app/routes/main.py:179
 msgid "Another user with that name already exists!"
 msgstr ""
 
-#: app/routes/main.py:143
+#: app/routes/main.py:181
 msgid "Another user with that email already exists!"
 msgstr ""
 
-#: app/routes/main.py:169
+#: app/routes/main.py:205
 #, python-format
 msgid "User %(name)s added successfully!"
 msgstr ""
 
-#: app/routes/main.py:180
+#: app/routes/main.py:216
 msgid "All fields are required!"
 msgstr ""
 
-#: app/routes/main.py:188
+#: app/routes/main.py:224
 msgid "Invalid date format!"
 msgstr ""
 
-#: app/routes/main.py:200
+#: app/routes/main.py:236
 msgid "User updated successfully!"
 msgstr ""
 
-#: app/routes/main.py:211
+#: app/routes/main.py:247
 #, python-format
 msgid "User %(name)s has been activated."
 msgstr ""
 
-#: app/routes/main.py:213
+#: app/routes/main.py:249
 #, python-format
 msgid "User %(name)s has been deactivated."
 msgstr ""
 
-#: app/routes/main.py:246
+#: app/routes/main.py:283
 #, python-format
 msgid "Deposit of %(sym)s%(amount)s added successfully!"
 msgstr ""
 
-#: app/routes/main.py:249
+#: app/routes/main.py:287
 #, python-format
 msgid "Withdrawal of %(sym)s%(amount)s processed successfully!"
 msgstr ""
 
-#: app/routes/main.py:260
+#: app/routes/main.py:299
 msgid "At least one item is required for an expense."
 msgstr ""
 
-#: app/routes/main.py:269
+#: app/routes/main.py:308
 msgid "Nobody owes anything: all items belong to the buyer."
 msgstr ""
 
-#: app/routes/main.py:294
+#: app/routes/main.py:336
 msgid "Expense recorded successfully!"
 msgstr ""
 
-#: app/routes/main.py:297
+#: app/routes/main.py:339
 msgid "Unknown transaction type."
 msgstr ""
 
-#: app/routes/main.py:501 app/routes/main.py:502
+#: app/routes/main.py:567 app/routes/main.py:568
 msgid "Bank of Tina"
 msgstr ""
 
-#: app/routes/main.py:503
+#: app/routes/main.py:569
 msgid "Track shared expenses and balances"
 msgstr ""
 
-#: app/routes/main.py:540
+#: app/routes/main.py:613
 msgid "Could not parse the date."
 msgstr ""
 
-#: app/routes/main.py:583
+#: app/routes/main.py:659
 msgid "Transaction updated successfully!"
 msgstr ""
 
-#: app/routes/main.py:600
+#: app/routes/main.py:676
 msgid "Transaction deleted."
 msgstr ""
 
-#: app/routes/settings.py:129
+#: app/routes/settings.py:189
 msgid "SMTP port must be a number between 1 and 65535."
 msgstr ""
 
-#: app/routes/settings.py:133
+#: app/routes/settings.py:193
 msgid "The EHLO name may only contain letters, digits, dots and hyphens."
 msgstr ""
 
-#: app/routes/settings.py:137
+#: app/routes/settings.py:197
 msgid "The site URL must start with http:// or https://."
 msgstr ""
 
-#: app/routes/settings.py:159
+#: app/routes/settings.py:219
 msgid "Settings saved."
 msgstr ""
 
-#: app/routes/settings.py:167
+#: app/routes/settings.py:228
 #, python-format
 msgid "%(success)s email(s) sent, %(fail)s failed."
 msgstr ""
 
-#: app/routes/settings.py:170
+#: app/routes/settings.py:233
 #, python-format
 msgid "Debug: %(err)s"
 msgstr ""
 
-#: app/routes/settings.py:178
+#: app/routes/settings.py:241
 msgid "Email debug log cleared."
 msgstr ""
 
-#: app/routes/settings.py:199
+#: app/routes/settings.py:262
 msgid "Schedule saved and enabled."
 msgstr ""
 
-#: app/routes/settings.py:203
+#: app/routes/settings.py:266
 msgid "Schedule disabled."
 msgstr ""
 
-#: app/routes/settings.py:239
+#: app/routes/settings.py:302
 msgid "General settings saved."
 msgstr ""
 
-#: app/routes/settings.py:271
+#: app/routes/settings.py:334
 msgid "Item name is required."
 msgstr ""
 
-#: app/routes/settings.py:276
+#: app/routes/settings.py:339
 #, python-format
 msgid "\"%(name)s\" added to common items."
 msgstr ""
 
-#: app/routes/settings.py:286
+#: app/routes/settings.py:349
 #, python-format
 msgid "\"%(name)s\" removed from common items."
 msgstr ""
 
-#: app/routes/settings.py:294
+#: app/routes/settings.py:357
 msgid "Description is required."
 msgstr ""
 
-#: app/routes/settings.py:299
+#: app/routes/settings.py:362
 #, python-format
 msgid "\"%(value)s\" added to common descriptions."
 msgstr ""
 
-#: app/routes/settings.py:309
+#: app/routes/settings.py:372
 #, python-format
 msgid "\"%(value)s\" removed from common descriptions."
 msgstr ""
 
-#: app/routes/settings.py:318 app/routes/settings.py:349
+#: app/routes/settings.py:381 app/routes/settings.py:426
 msgid "Valid price is required."
 msgstr ""
 
-#: app/routes/settings.py:323
+#: app/routes/settings.py:388
 #, python-format
 msgid "%(sym)s%(amount)s added to common prices."
 msgstr ""
 
-#: app/routes/settings.py:333
+#: app/routes/settings.py:405
 #, python-format
 msgid "%(sym)s%(amount)s removed from common prices."
 msgstr ""
 
-#: app/routes/settings.py:342
+#: app/routes/settings.py:419
 msgid "Invalid blacklist entry."
 msgstr ""
 
-#: app/routes/settings.py:354
+#: app/routes/settings.py:433
 #, python-format
 msgid "\"%(value)s\" added to item blacklist."
 msgstr ""
 
-#: app/routes/settings.py:355
+#: app/routes/settings.py:434
 #, python-format
 msgid "\"%(value)s\" added to description blacklist."
 msgstr ""
 
-#: app/routes/settings.py:356
+#: app/routes/settings.py:435
 #, python-format
 msgid "\"%(value)s\" added to price blacklist."
 msgstr ""
 
-#: app/routes/settings.py:366
+#: app/routes/settings.py:450
 #, python-format
 msgid "\"%(value)s\" removed from item blacklist."
 msgstr ""
 
-#: app/routes/settings.py:367
+#: app/routes/settings.py:451
 #, python-format
 msgid "\"%(value)s\" removed from description blacklist."
 msgstr ""
 
-#: app/routes/settings.py:368
+#: app/routes/settings.py:452
 #, python-format
 msgid "\"%(value)s\" removed from price blacklist."
 msgstr ""
 
-#: app/routes/settings.py:376
+#: app/routes/settings.py:463
 msgid "Common autocomplete settings saved."
 msgstr ""
 
-#: app/routes/settings.py:420
+#: app/routes/settings.py:507
 msgid "Auto-collect schedule saved and enabled."
 msgstr ""
 
-#: app/routes/settings.py:424
+#: app/routes/settings.py:511
 msgid "Auto-collect schedule disabled."
 msgstr ""
 
-#: app/routes/settings.py:432
+#: app/routes/settings.py:519
 msgid "Auto-collect job ran successfully."
 msgstr ""
 
-#: app/routes/settings.py:440
+#: app/routes/settings.py:527
 msgid "Debug log cleared."
 msgstr ""
 
-#: app/routes/settings.py:476
+#: app/routes/settings.py:557
 msgid "Templates saved."
 msgstr ""
 
-#: app/routes/settings.py:488
+#: app/routes/settings.py:569
 msgid "Templates reset to defaults."
 msgstr ""
 
-#: app/routes/settings.py:501
+#: app/routes/settings.py:582
 msgid "Icon regenerated with current navbar color."
 msgstr ""
 
-#: app/routes/settings.py:505
+#: app/routes/settings.py:586
 msgid "Icon reset to default."
 msgstr ""
 
-#: app/routes/settings.py:510
+#: app/routes/settings.py:591
 msgid "No file selected."
 msgstr ""
 
-#: app/routes/settings.py:515
+#: app/routes/settings.py:596
 msgid "Only PNG or JPG files are accepted."
 msgstr ""
 
-#: app/routes/settings.py:528
+#: app/routes/settings.py:610
 msgid "Custom icon uploaded."
 msgstr ""
 
-#: app/routes/settings.py:530
+#: app/routes/settings.py:612
 msgid "Pillow is not installed — cannot process uploaded images."
 msgstr ""
 
-#: app/routes/settings.py:532
+#: app/routes/settings.py:614
 #, python-format
 msgid "Failed to process image: %(error)s"
 msgstr ""
 
-#: app/routes/settings.py:534
+#: app/routes/settings.py:616
 msgid "Unknown action."
 msgstr ""
 
-#: app/routes/settings.py:596
+#: app/routes/settings.py:690
 msgid "Backup schedule saved and enabled."
 msgstr ""
 
-#: app/routes/settings.py:600
+#: app/routes/settings.py:694
 msgid "Backup schedule disabled."
 msgstr ""
 
-#: app/routes/settings.py:610
+#: app/routes/settings.py:704
 #, python-format
 msgid "Backup created: %(result)s"
 msgstr ""
 
-#: app/routes/settings.py:612
+#: app/routes/settings.py:706
 #, python-format
 msgid "Backup failed: %(result)s"
 msgstr ""
 
-#: app/routes/settings.py:620
+#: app/routes/settings.py:714
 msgid "Backup debug log cleared."
 msgstr ""
 
-#: app/routes/settings.py:634 app/routes/settings.py:689
+#: app/routes/settings.py:728 app/routes/settings.py:784
 msgid "Invalid filename."
 msgstr ""
 
-#: app/routes/settings.py:639
+#: app/routes/settings.py:733
 #, python-format
 msgid "%(filename)s deleted."
 msgstr ""
 
-#: app/routes/settings.py:641 app/routes/settings.py:693
+#: app/routes/settings.py:735 app/routes/settings.py:788
 msgid "Backup file not found."
 msgstr ""
 
-#: app/routes/settings.py:651
+#: app/routes/settings.py:745
 msgid "Invalid upload ID"
 msgstr ""
 
-#: app/routes/settings.py:656 app/routes/settings.py:658
+#: app/routes/settings.py:750 app/routes/settings.py:752
 msgid "Invalid chunk parameters"
 msgstr ""
 
-#: app/routes/settings.py:660
+#: app/routes/settings.py:754
 msgid "No chunk data"
 msgstr ""
 
-#: app/routes/settings.py:705
+#: app/routes/settings.py:802
 #, python-format
 msgid ""
 "Restore from %(filename)s completed successfully. The previous state was "
 "saved as %(safety)s."
 msgstr ""
 
-#: app/routes/settings.py:709
+#: app/routes/settings.py:810
 #, python-format
 msgid "Restore failed: %(error)s"
 msgstr ""

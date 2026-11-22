@@ -89,7 +89,7 @@ Die häufigsten Aufgaben Schritt für Schritt, alle Einstellungs-Tabs im Überbl
 ## Benutzer verwalten
 1. **Einstellungen** → **Benutzer**-Tab
 2. Aktive Benutzer stehen in der Liste **Aktive Benutzer**, deaktivierte in einer eigenen Liste **Deaktivierte Benutzer** (ausgeblendet, solange es keine gibt)
-3. **Deaktivieren** klicken um einen Benutzer in die deaktivierte Liste zu verschieben, oder **Reaktivieren** um ihn in die aktive Liste zurückzuholen
+3. **Deaktivieren** klicken um einen Benutzer in die deaktivierte Liste zu verschieben, oder **Reaktivieren** um ihn in die aktive Liste zurückzuholen. Ein deaktivierter Benutzer kann an keiner neuen Transaktion beteiligt sein (zuerst reaktivieren); Transaktionen, in denen er schon vorkommt, bleiben bearbeitbar
 4. Auf den Namen eines Benutzers klicken um seine Detailseite zu öffnen, dann **Benutzer bearbeiten** um Name, E-Mail, Mitglied-seit-Datum oder E-Mail-Einstellungen zu ändern
 
 <img src="screenshots/user-detail.de.png" alt="Benutzerdetailseite mit Saldo und Transaktionshistorie" width="800">

@@ -62,8 +62,8 @@ EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s][^@\s.]*\.[^@\s]+')
 ITEM_NAME_MAX = 200  # ExpenseItem.item_name
 
 
-def _user_id_field(value: object, required: bool = True) -> int | None:
-    """Validate a submitted user id: must refer to an existing user."""
+def _user_id_field(value: object, required: bool = True, active: bool = False) -> int | None:
+    """Validate a submitted user id: must refer to an existing user (an active one if `active`)."""
     if value in (None, ''):
         if required:
             raise InputError(_('Please select a user.'))
@@ -72,8 +72,13 @@ def _user_id_field(value: object, required: bool = True) -> int | None:
         user_id = int(value)
     except TypeError, ValueError:
         raise InputError(_('Unknown user.')) from None
-    if not db.session.get(User, user_id):
+    user = db.session.get(User, user_id)
+    if not user:
         raise InputError(_('Unknown user.'))
+    if active and not user.is_active:
+        raise InputError(
+            _('%(name)s is deactivated. Reactivate them under Settings → Users to add a transaction.', name=user.name)
+        )
     return user_id
 
 
@@ -104,7 +109,7 @@ def _parse_items(items_json: str, with_debtor: bool) -> list[dict]:
             raise InputError(_('Every item needs a name.'))
         entry = {'name': name, 'price': parse_amount(item.get('price'), positive=True)}
         if with_debtor:
-            entry['debtor_id'] = _user_id_field(item.get('debtor_id'))
+            entry['debtor_id'] = _user_id_field(item.get('debtor_id'), active=True)
         parsed.append(entry)
     return parsed
 
@@ -264,7 +269,7 @@ def add_transaction() -> str | Response:
 
     try:
         if transaction_type in ('deposit', 'withdrawal'):
-            user_id = _user_id_field(request.form.get('user_id'))
+            user_id = _user_id_field(request.form.get('user_id'), active=True)
             amount = parse_amount(request.form.get('amount'), positive=True)
             transaction = Transaction(
                 description=description,
@@ -288,7 +293,7 @@ def add_transaction() -> str | Response:
             flash(message, 'success')
 
         elif transaction_type == 'expense':
-            buyer_id = _user_id_field(request.form.get('buyer_id'))
+            buyer_id = _user_id_field(request.form.get('buyer_id'), active=True)
             items = _parse_items(request.form.get('items_json') or '[]', with_debtor=True)
             if not items:
                 raise InputError(_('At least one item is required for an expense.'))

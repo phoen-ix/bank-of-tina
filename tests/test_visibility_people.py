@@ -8,23 +8,33 @@ add form, search, charts, weekly mail, admin summary, unsubscribe); until
 2026-11-22 only the dashboard and the add form were checked, and the mails not
 at all. One table, read from what each way in answers.
 
-Not here: whether POST /transaction/add and /edit may name an inactive member
-(an open owner decision).
+Owner decision (2026-11-22): a new transaction may not name an inactive member,
+editing one that already names them stays possible.
 """
 
 from __future__ import annotations
 
 import pytest
 
-WAYS = ('dashboard', 'add form', 'search', 'charts', 'weekly mail', 'admin summary', 'old unsubscribe link')
+WAYS = (
+    'dashboard',
+    'add form',
+    'search',
+    'charts',
+    'weekly mail',
+    'admin summary',
+    'old unsubscribe link',
+    'new transaction',
+    'edit old transaction',
+)
 Y, N = True, False
 EXPECTED = {
-    'active': (Y, Y, Y, Y, Y, Y, Y),
-    'inactive': (N, N, N, N, N, N, Y),
-    'site admin': (N, Y, Y, Y, Y, N, Y),
-    'inactive site admin': (N, N, N, N, N, N, Y),
-    'opted out': (Y, Y, Y, Y, N, Y, Y),
-    'email changed': (Y, Y, Y, Y, Y, Y, N),
+    'active': (Y, Y, Y, Y, Y, Y, Y, Y, Y),
+    'inactive': (N, N, N, N, N, N, Y, N, Y),
+    'site admin': (N, Y, Y, Y, Y, N, Y, Y, Y),
+    'inactive site admin': (N, N, N, N, N, N, Y, N, Y),
+    'opted out': (Y, Y, Y, Y, N, Y, Y, Y, Y),
+    'email changed': (Y, Y, Y, Y, Y, Y, N, Y, Y),
 }
 
 
@@ -32,7 +42,9 @@ EXPECTED = {
 def seen(app, client, make_user, monkeypatch):
     """seen(admin) -> {person: tuple of WAYS}, with `admin` ('site admin' or 'inactive site admin') as site admin."""
     from email_service import Mailer, _unsubscribe_signer
+    from extensions import db
     from helpers import set_setting
+    from models import Transaction
 
     people = {
         'active': make_user(name='Ann'),
@@ -67,6 +79,22 @@ def seen(app, client, make_user, monkeypatch):
         summaries = [body for _to, body in sent if 'All Active Users' in body]
         mailed = {to for to, body in sent if 'All Active Users' not in body}
         rows = summaries[0] if summaries else ''
+
+        def books(u) -> bool:
+            before = db.session.execute(db.select(db.func.count()).select_from(Transaction)).scalar()
+            client.post('/transaction/add', data={'transaction_type': 'deposit', 'user_id': str(u.id), 'amount': '1'})
+            return db.session.execute(db.select(db.func.count()).select_from(Transaction)).scalar() > before
+
+        def edits(u) -> bool:
+            # Booked while they were still active.
+            old = Transaction(description='old', amount=1, transaction_type='deposit', to_user_id=u.id)
+            db.session.add(old)
+            db.session.commit()
+            client.post(
+                f'/transaction/{old.id}/edit', data={'to_user_id': str(u.id), 'amount': '2', 'description': 'old'}
+            )
+            return old.amount == 2
+
         table = {}
         for person, u in people.items():
             table[person] = (
@@ -77,6 +105,8 @@ def seen(app, client, make_user, monkeypatch):
                 u.email in mailed,
                 f'>{u.name}</td>' in rows,
                 client.get(f'/unsubscribe/{links[person]}').status_code == 200,
+                books(u),
+                edits(u),
             )
         return table
 
