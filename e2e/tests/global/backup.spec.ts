@@ -1,6 +1,6 @@
 import { closeSync, ftruncateSync, openSync } from 'node:fs'
 
-import { expect, expectToast, test, uid } from '../fixtures'
+import { acceptNextDialog, expect, expectToast, test, uid } from '../fixtures'
 import type { Page } from '@playwright/test'
 
 /* Settings → Backup: create, download, delete, chunked upload, restore (with
@@ -93,11 +93,11 @@ test('upload: no file, an empty file, a too large file, not an archive', async (
   guard.allow(/400/)
   await page.goto('/settings?tab=backup')
   const upload = page.locator('#uploadBtn')
-  let message: Promise<string> = new Promise((r) => page.once('dialog', (d) => void r(d.message()) || void d.accept()))
+  let message = acceptNextDialog(page)
   await upload.click()
   expect(await message).toBe('Please select a file first.')
   await page.locator('#backupFileInput').setInputFiles({ name: 'empty.tar.gz', mimeType: 'application/gzip', buffer: Buffer.alloc(0) })
-  message = new Promise((r) => page.once('dialog', (d) => void r(d.message()) || void d.accept()))
+  message = acceptNextDialog(page)
   await upload.click()
   expect(await message).toBe('The selected file is empty.')
   // Over 400 chunks of 5 MB (a sparse file: nothing is read before the check).
@@ -106,7 +106,7 @@ test('upload: no file, an empty file, a too large file, not an archive', async (
   ftruncateSync(fd, 2_100_000_000)
   closeSync(fd)
   await page.locator('#backupFileInput').setInputFiles(big)
-  message = new Promise((r) => page.once('dialog', (d) => void r(d.message()) || void d.accept()))
+  message = acceptNextDialog(page)
   await upload.click()
   expect(await message).toBe('The file is too large (max 2 GB).')
   await page.locator('#backupFileInput').setInputFiles({ name: 'notes.tar.gz', mimeType: 'application/gzip', buffer: Buffer.from('not a tar file') })

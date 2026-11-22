@@ -149,7 +149,8 @@ export const test = base.extend<{ ip: string; app: App; guard: { allow(re: RegEx
       // When a Docker network comes or goes on the host, Chromium aborts every
       // request in flight with ERR_NETWORK_CHANGED (seen on the fleet VM: the
       // charts script went missing). A page.goto that met it loads the page
-      // again (at most 3 times) and forgets what the broken load reported.
+      // again (at most 3 times) and forgets the page and console errors of the
+      // broken load - not a 5xx, which the server answered whatever the network did.
       const goto = page.goto.bind(page)
       page.goto = async (url, options) => {
         for (let attempt = 1; ; attempt++) {
@@ -167,7 +168,7 @@ export const test = base.extend<{ ip: string; app: App; guard: { allow(re: RegEx
           } finally {
             page.off('requestfailed', onFail)
           }
-          problems.length = mark
+          problems.splice(mark, Infinity, ...problems.slice(mark).filter((p) => p.startsWith('HTTP ')))
         }
       }
       await use({ allow: (re) => void allowed.push(re) })

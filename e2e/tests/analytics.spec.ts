@@ -94,7 +94,7 @@ test('empty states: no users ticked, and a period without transactions', async (
   await expect(page.locator('#user-dropdown-btn')).toHaveText('No users')
   let asked = false
   page.on('request', (r) => void (r.url().includes('/analytics/data') && (asked = true)))
-  await page.getByRole('button', { name: 'Apply' }).click({ force: true })
+  await page.getByRole('button', { name: 'Apply' }).click()
   await expect(page.getByText('No users to display.')).toBeVisible()
   expect(asked).toBe(false)
   await page.locator('#user-dropdown-btn').click()

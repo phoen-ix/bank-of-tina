@@ -35,6 +35,7 @@ test('switching autocomplete off empties every suggestion list', async ({ page, 
   await page.goto('/settings?tab=common-items')
   await page.getByLabel('Enable Common autocomplete feature').check()
   await commonTab(page).locator('form').first().getByRole('button', { name: 'Save' }).click()
+  await expectToast(page, 'Common autocomplete settings saved.')
   await page.goto('/transaction/add')
   await expect(page.locator(`#commonItemsList option[value="${name}"]`)).toBeAttached()
 })
