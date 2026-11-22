@@ -91,7 +91,10 @@ test('auto-collect: schedule, Run Now promotes frequent values, blacklist wins, 
 test('twice: Run Now a second time adds nothing more, and never an empty suggestion', async ({ page, app }) => {
   const id = uid()
   const [buyer, a] = [await app.addUser(), await app.addUser()]
-  for (let i = 0; i < 2; i++) await app.expense(buyer, `Twice ${id}`, [[`Pretzel ${id}`, '1.10', a]])
+  for (let i = 0; i < 2; i++) {
+    await app.expense(buyer, `Twice ${id}`, [[`Pretzel ${id}`, '1.10', a]])
+    await app.deposit(a, '1', '') // the description is optional here
+  }
   await app.post('/settings/common-auto', {
     ...OFF, common_auto_debug: '1', common_items_auto: '1', common_items_threshold: '2',
     common_descriptions_auto: '1', common_descriptions_threshold: '2',

@@ -73,6 +73,7 @@ test('upload a downloaded backup and restore it: later changes are undone', asyn
   await expect(row(page, uploaded)).toBeVisible()
   expect(before).not.toContain(uploaded)
 
+  const listed = await page.locator('#tab-backup td.font-monospace').count()
   page.once('dialog', (d) => void d.dismiss())
   await row(page, uploaded).getByRole('button', { name: 'Restore' }).click()
   expect(await app.balance(u)).toBe('€15.00')
@@ -87,6 +88,8 @@ test('upload a downloaded backup and restore it: later changes are undone', asyn
   expect(message).toContain('Restore from this backup?')
   expect(message).toContain('A backup of the current state is created first.')
   expect(await app.balance(u)).toBe('€10.00')
+  // One restore, so one safety backup: the cancelled one did not run.
+  await expect(page.locator('#tab-backup td.font-monospace')).toHaveCount(listed + 1)
 })
 
 test('upload: no file, an empty file, a too large file, not an archive', async ({ page, guard }) => {
