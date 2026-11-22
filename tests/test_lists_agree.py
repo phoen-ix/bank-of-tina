@@ -97,3 +97,12 @@ def test_the_e2e_inventory_lists_every_route_and_counts_its_rows(app):
     assert numbered == [str(i) for i in range(1, len(numbered) + 1)], 'rows numbered 1..n, each once'
     done, open_ = text.count('| ✅'), text.count('| ❌')
     assert f'**Items: {len(numbered)} · ✅ {done} · ❌ {open_}**' in text
+
+
+def test_ci_tests_against_the_mariadb_that_compose_runs():
+    def pins(path: str) -> list[str]:
+        return re.findall(r'image: (mariadb:\S+)', (ROOT / path).read_text())
+
+    compose = pins('docker-compose.yml')
+    assert len(compose) == 1
+    assert pins('.github/workflows/ci.yml') == compose

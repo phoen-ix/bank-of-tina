@@ -202,14 +202,74 @@ def test_auto_collect_skips_blank_descriptions(client, app, make_user):
         assert client.get('/api/common-descriptions').json == []
 
 
+def test_mariadb_refuses_an_over_long_value(app):
+    """The length tests below only prove something where the database refuses what does not fit:
+    MariaDB in strict mode (CI's pytest-mariadb job), as in production. SQLite stores any length."""
+    from sqlalchemy.exc import DataError
+
+    with app.app_context():
+        from extensions import db
+        from models import CommonItem
+
+        if db.engine.dialect.name == 'sqlite':
+            pytest.skip('SQLite stores any length; the MariaDB job runs this')
+        with pytest.raises(DataError):
+            db.session.execute(db.insert(CommonItem).values(name='x' * 201))
+        db.session.rollback()
+
+
 def test_log_messages_are_clipped_to_column_length(app):
     with app.app_context():
+        from extensions import db
         from models import AutoCollectLog, BackupLog, EmailLog
 
         log = EmailLog(level='FAIL', recipient='r' * 300, message='m' * 900)
         assert len(log.recipient) == 200 and len(log.message) == 500
         assert len(BackupLog(level='ERROR', message='m' * 900).message) == 500
         assert len(AutoCollectLog(level='SKIP', category='item', message='m' * 900).message) == 500
+        # Stored for real: MariaDB's strict mode refuses an over-long value.
+        db.session.add_all([log, BackupLog(level='ERROR', message='m' * 900)])
+        db.session.add(AutoCollectLog(level='SKIP', category='item', message='m' * 900))
+        db.session.commit()
+
+
+def test_transaction_text_is_clipped_to_its_column(client, app, make_user):
+    # Description and item names longer than their columns: clipped on add and on edit, never a 500
+    # (on MariaDB, whose strict mode refuses what does not fit).
+    import json
+
+    with app.app_context():
+        from extensions import db
+        from models import ExpenseItem, Transaction
+
+        buyer, debtor = make_user(), make_user()
+        items = [{'name': 'i' * 300, 'price': '2', 'debtor_id': str(debtor.id)}]
+        response = client.post(
+            '/transaction/add',
+            data={
+                'transaction_type': 'expense',
+                'buyer_id': str(buyer.id),
+                'description': 'd' * 600,
+                'items_json': json.dumps(items),
+            },
+        )
+        assert response.headers['Location'] == '/'
+        trans = db.session.execute(db.select(Transaction)).scalar_one()
+        assert trans.description == 'd' * 500
+        assert db.session.execute(db.select(ExpenseItem.item_name)).scalar_one() == 'i' * 200
+
+        response = client.post(
+            f'/transaction/{trans.id}/edit',
+            data={
+                'from_user_id': str(debtor.id),
+                'to_user_id': str(buyer.id),
+                'description': 'e' * 600,
+                'items_json': json.dumps([{'name': 'j' * 300, 'price': '3'}]),
+            },
+        )
+        assert response.status_code == 302
+        assert trans.description == 'e' * 500
+        assert db.session.execute(db.select(ExpenseItem.item_name)).scalar_one() == 'j' * 200
 
 
 def test_prune_log_keeps_newest(app):

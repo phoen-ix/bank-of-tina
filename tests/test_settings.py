@@ -369,8 +369,9 @@ def test_out_of_range_numbers_are_clamped(client, app):
 
 
 def test_free_text_is_clipped_to_its_column(client, app):
-    # SQLite stores any length; MariaDB's strict mode refuses an over-long value with a 500
-    # (the e2e suite shows that). Here: what is stored fits, and a second add is no duplicate.
+    # SQLite stores any length; MariaDB's strict mode refuses an over-long value with a 500, which
+    # CI's pytest-mariadb job (and the e2e suite) would show. Here: what is stored fits, and a second
+    # add is no duplicate.
     with app.app_context():
         from extensions import db
         from helpers import get_setting

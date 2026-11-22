@@ -10,6 +10,7 @@ then English); the user manual is `docs/manual.de.md` / `docs/manual.md`.
 ```bash
 pip install -r docker/requirements-dev.txt
 FLASK_TESTING=1 python -m pytest tests/ -v          # SQLite in-memory, no services needed
+TEST_DATABASE_URL=mysql+pymysql://u:p@127.0.0.1:24106/db python -m pytest  # throwaway MariaDB (CI job test-mariadb)
 python -m pytest --collect-only -q | tail -1         # how many tests there are
 ruff check . && ruff format --check .               # lint + format (pyproject.toml), as in CI
 
@@ -185,7 +186,8 @@ local day T; weekly samples up to 90 days, monthly beyond.
 
 ## Tests
 
-`tests/conftest.py`: session-scoped `app` (SQLite in-memory, uploads in a tmp dir), autouse `clean_db`
+`tests/conftest.py`: session-scoped `app` (SQLite in-memory, or `TEST_DATABASE_URL`: CI's `test-mariadb` job
+runs the suite on the compose MariaDB pin, READ COMMITTED; uploads in a tmp dir), autouse `clean_db`
 empties all tables, removes scheduler jobs and sets `language='en'` (tests see English msgids).
 `backup_dir` points `BACKUP_DIR`/`UPLOAD_FOLDER` at tmp dirs; tests mock `subprocess.run` / `smtplib`.
 - CSRF is off; the limiter is switched off with `limiter.enabled = False` (`RATELIMIT_ENABLED` is only

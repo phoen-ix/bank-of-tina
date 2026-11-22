@@ -49,6 +49,44 @@ jobs:
           pip freeze --exclude-editable > "$RUNNER_TEMP/requirements-frozen.txt"
           pipx run pip-audit -r "$RUNNER_TEMP/requirements-frozen.txt" --no-deps --disable-pip --progress-spinner off
 
+  # The same pytest suite against MariaDB, the version docker-compose.yml pins
+  # (tests/test_lists_agree.py keeps the two equal): strict mode refuses what
+  # does not fit a column, and ids, foreign keys and transactions behave as in
+  # production. SQLite in memory shows none of that.
+  test-mariadb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:12.3.3
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-not-a-secret
+          MARIADB_DATABASE: bank_of_tina
+          MARIADB_USER: tina
+          MARIADB_PASSWORD: ci-db-not-a-secret
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 2s
+          --health-retries 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          cache: pip
+          cache-dependency-path: docker/requirements*.txt
+
+      - name: Install
+        run: pip install -r docker/requirements-dev.txt
+
+      - name: Test against MariaDB
+        env:
+          TEST_DATABASE_URL: mysql+pymysql://tina:ci-db-not-a-secret@127.0.0.1:3306/bank_of_tina
+        run: python -m pytest -rs
+
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 15

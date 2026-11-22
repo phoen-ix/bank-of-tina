@@ -284,6 +284,8 @@ FLASK_TESTING=1 python -m pytest tests/ -v
 ruff check . && ruff format --check .
 ```
 
+CI lässt dieselbe Suite zusätzlich gegen MariaDB laufen (die Version aus `docker-compose.yml`; strikter Modus, echte IDs und Fremdschlüssel). Lokal mit einer Wegwerf-Datenbank, die Tests leeren jede Tabelle: `TEST_DATABASE_URL=mysql+pymysql://user:pass@127.0.0.1:3306/db python -m pytest`.
+
 Die Tests decken Hilfsfunktionen, Modelle, Routen, Einstellungen, Diagramme, Health-Check, E-Mail-Erstellung und -Versand, Backup/Restore, Salden und Zeitzonen, Eingabeprüfung, gerenderte Seiten und Internationalisierung ab. Wie viele es sind: `python -m pytest --collect-only -q | tail -1`.
 
 ### E2E
@@ -565,6 +567,8 @@ pip install -r docker/requirements-dev.txt
 FLASK_TESTING=1 python -m pytest tests/ -v
 ruff check . && ruff format --check .
 ```
+
+CI also runs the same suite against MariaDB (the version `docker-compose.yml` pins; strict mode, real ids and foreign keys). Locally, with a throwaway database, since the tests empty every table: `TEST_DATABASE_URL=mysql+pymysql://user:pass@127.0.0.1:3306/db python -m pytest`.
 
 The tests cover helpers, models, routes, settings, analytics, health check, email building and sending, backup/restore, balances and timezones, input validation, rendered pages, and internationalization. To count them: `python -m pytest --collect-only -q | tail -1`.
 
