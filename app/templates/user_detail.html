@@ -186,3 +186,12 @@
     </div>
 </div>
 {% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+// Cancel, × and Escape drop what was typed: the dialog opens again on the stored values.
+document.getElementById('editUserModal').addEventListener('hidden.bs.modal', function() {
+    this.querySelector('form').reset();
+});
+</script>
+{% endblock %}
