@@ -464,6 +464,7 @@ def send_all_emails() -> tuple[int, int, list[str]]:
                             )
                         )
                 else:
+                    fail += 1
                     errors.append(_('Admin summary to %(name)s: %(err)s', name=admin.name, err=err))
                     db.session.add(
                         EmailLog(

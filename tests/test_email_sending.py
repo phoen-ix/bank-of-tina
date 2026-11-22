@@ -278,8 +278,27 @@ def test_admin_summary_failure_is_reported(app, smtp, make_user, monkeypatch):
         monkeypatch.setattr(Mailer, 'send', send)
 
         success, fail, errors = send_all_emails()
-        assert success == 1
+        assert (success, fail) == (1, 1)
         assert any('mailbox full' in e for e in errors)
+
+
+def test_send_now_flashes_a_failed_admin_summary(app, client, smtp, make_user, monkeypatch):
+    with app.app_context():
+        from email_service import Mailer
+        from helpers import set_setting
+
+        admin = make_user(name='Tina', email_opt_in=False)
+        make_user()
+        set_setting('site_admin_id', str(admin.id))
+        set_setting('admin_summary_email', '1')
+        original = Mailer.send
+        monkeypatch.setattr(
+            Mailer, 'send', lambda self, to, *a: (False, 'mailbox full') if to == admin.email else original(self, to, *a)
+        )
+
+        page = client.post('/settings/send-now', follow_redirects=True).data.decode()
+        assert 'text-bg-danger' in page
+        assert '1 email(s) sent, 1 failed.' in page
 
 
 def test_invalid_security_setting_is_refused(app, smtp):
