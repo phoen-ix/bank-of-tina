@@ -60,6 +60,7 @@ Jede Seite mit einem Satz dazu: [Screenshot-Galerie](docs/screenshots/README.md)
   - `dump.sql`: vollständiger MariaDB-Dump mit `DROP TABLE IF EXISTS`, auf Festplatte gestreamt (kein Speicherlimit)
   - `receipts/`: alle hochgeladenen Belege
   - `.env`: `SECRET_KEY` und Datenbank-Zugangsdaten aus den Umgebungsvariablen des Containers
+  - ein Backup enthält also die Geheimnisse: wie die Passwörter selbst aufbewahren
 - **Herunterladen** jedes Backups direkt im Browser.
 - **Wiederherstellen** mit einem Klick:
   - zuerst wird automatisch ein Sicherheits-Backup des aktuellen Stands erstellt
@@ -388,6 +389,7 @@ Every screen with a sentence each: [screenshot gallery](docs/screenshots/README.
   - `dump.sql`: full MariaDB dump with `DROP TABLE IF EXISTS`, streamed to disk (no memory limit)
   - `receipts/`: every uploaded receipt
   - `.env`: `SECRET_KEY` and database credentials from the container's environment variables
+  - so a backup holds the secrets: keep it like the passwords themselves
 - **Download** any backup directly from the browser.
 - **Restore** with one click:
   - a safety backup of the current state is created first

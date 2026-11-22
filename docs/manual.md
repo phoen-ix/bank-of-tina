@@ -78,6 +78,8 @@ The common tasks step by step, every Settings tab at a glance, operations, maint
 2. The backup appears in the list instantly — click **Download** to save it locally
 3. To schedule automatic backups, enable **Auto-Backup Schedule**, pick a day/time and how many backups to keep, then **Save Schedule**
 
+> **A backup holds the secrets.** Besides the data it contains the `.env` values: `SECRET_KEY` and the database passwords. Keep every downloaded backup as safe as those passwords (no shared folders, mail or chat).
+
 <img src="screenshots/settings-backup.png" alt="Settings, Backup tab: backup list with download, restore and delete, and the upload form" width="800">
 
 ## Restoring a Backup

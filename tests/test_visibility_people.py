@@ -8,8 +8,9 @@ add form, search, charts, weekly mail, admin summary, unsubscribe); until
 2026-11-22 only the dashboard and the add form were checked, and the mails not
 at all. One table, read from what each way in answers.
 
-Owner decision (2026-11-22): a new transaction may not name an inactive member,
-editing one that already names them stays possible.
+Owner decisions (2026-11-22): a new transaction may not name an inactive member,
+editing one that already names them stays possible; an inactive site admin
+keeps getting the admin summary and the backup status mail.
 """
 
 from __future__ import annotations
@@ -26,23 +27,26 @@ WAYS = (
     'old unsubscribe link',
     'new transaction',
     'edit old transaction',
+    'gets admin summary',
+    'gets backup mail',
 )
 Y, N = True, False
 EXPECTED = {
-    'active': (Y, Y, Y, Y, Y, Y, Y, Y, Y),
-    'inactive': (N, N, N, N, N, N, Y, N, Y),
-    'site admin': (N, Y, Y, Y, Y, N, Y, Y, Y),
-    'inactive site admin': (N, N, N, N, N, N, Y, N, Y),
-    'opted out': (Y, Y, Y, Y, N, Y, Y, Y, Y),
-    'email changed': (Y, Y, Y, Y, Y, Y, N, Y, Y),
+    'active': (Y, Y, Y, Y, Y, Y, Y, Y, Y, N, N),
+    'inactive': (N, N, N, N, N, N, Y, N, Y, N, N),
+    'site admin': (N, Y, Y, Y, Y, N, Y, Y, Y, Y, Y),
+    'inactive site admin': (N, N, N, N, N, N, Y, N, Y, Y, Y),
+    'opted out': (Y, Y, Y, Y, N, Y, Y, Y, Y, N, N),
+    'email changed': (Y, Y, Y, Y, Y, Y, N, Y, Y, N, N),
 }
 
 
 @pytest.fixture
-def seen(app, client, make_user, monkeypatch):
+def seen(app, client, make_user, monkeypatch, backup_dir):
     """seen(admin) -> {person: tuple of WAYS}, with `admin` ('site admin' or 'inactive site admin') as site admin."""
+    import scheduler_jobs
     from email_service import Mailer, _unsubscribe_signer
-    from extensions import db
+    from extensions import db, scheduler
     from helpers import set_setting
     from models import Transaction
 
@@ -61,6 +65,8 @@ def seen(app, client, make_user, monkeypatch):
         data={'name': 'Eve', 'email': 'eve@new.example', 'created_at': '2026-01-01', 'email_opt_in': '1'},
     )
     set_setting('admin_summary_email', '1')
+    set_setting('backup_admin_email', '1')
+    monkeypatch.setattr(scheduler_jobs, 'run_backup', lambda: (True, 'bot_backup_2026_01_01_03-00-00.tar.gz'))
     sent: list[tuple[str, str]] = []
     monkeypatch.setattr(
         Mailer, 'send', lambda self, to, name, subject, body, headers=None: sent.append((to, body)) or (True, None)
@@ -75,10 +81,14 @@ def seen(app, client, make_user, monkeypatch):
         charted = {b['name'] for b in client.get('/analytics/data').json['balances']}
         sent.clear()
         client.post('/settings/send-now')
-        # Whether an INACTIVE site admin should still get the summary is not settled (it does): not checked.
         summaries = [body for _to, body in sent if 'All Active Users' in body]
+        summary_to = {to for to, body in sent if 'All Active Users' in body}
         mailed = {to for to, body in sent if 'All Active Users' not in body}
         rows = summaries[0] if summaries else ''
+        sent.clear()
+        scheduler_jobs._add_backup_job(app)
+        scheduler.get_job('backup_job').func()
+        backup_to = {to for to, _body in sent}
 
         def books(u) -> bool:
             before = db.session.execute(db.select(db.func.count()).select_from(Transaction)).scalar()
@@ -107,6 +117,8 @@ def seen(app, client, make_user, monkeypatch):
                 client.get(f'/unsubscribe/{links[person]}').status_code == 200,
                 books(u),
                 edits(u),
+                u.email in summary_to,
+                u.email in backup_to,
             )
         return table
 

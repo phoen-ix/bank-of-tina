@@ -78,6 +78,8 @@ Die häufigsten Aufgaben Schritt für Schritt, alle Einstellungs-Tabs im Überbl
 2. Das Backup erscheint sofort in der Liste — **Herunterladen** klicken um es lokal zu speichern
 3. Für automatische Backups **Automatischer Backup-Zeitplan** aktivieren, Tag/Uhrzeit und Anzahl der aufzubewahrenden Backups wählen, dann **Zeitplan speichern**
 
+> **Ein Backup enthält die Geheimnisse.** Neben den Daten stecken darin die `.env`-Werte: `SECRET_KEY` und die Datenbank-Passwörter. Jedes heruntergeladene Backup so sicher aufbewahren wie diese Passwörter (keine geteilten Ordner, keine Mail, kein Chat).
+
 <img src="screenshots/settings-backup.de.png" alt="Einstellungen, Tab Backup: Backup-Liste mit Herunterladen, Wiederherstellen und Löschen, darunter Backup hochladen" width="800">
 
 ## Backup wiederherstellen

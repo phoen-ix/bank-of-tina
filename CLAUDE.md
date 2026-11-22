@@ -155,7 +155,8 @@ commit=True)`). `get_setting` reads the whole table once per request into `g.set
 **Balances**: `from_user` pays (expense debtor, withdrawal), `to_user` receives (expense buyer, deposit).
 An expense creates one transaction per debtor (the buyer's own items are not recorded), all sharing the
 receipt. The site admin (`site_admin_id`) is the "bank": hidden from the dashboard table and from the
-admin summary, but present everywhere else.
+admin summary, but present everywhere else; even when inactive it still gets the admin summary and the
+backup status mail (owner decision). A new transaction takes active members only; edit takes any.
 
 **Scheduler**: one `BackgroundScheduler`, jobs `email_job`, `common_job` (auto-collect), `backup_job`;
 `misfire_grace_time=3600`, `coalesce=True`. `_restore_schedule(app)` re-creates them at startup and
@@ -174,7 +175,8 @@ HTML-escaped; template text is admin-authored HTML. The backup status email is s
 *scheduled* backups only.
 
 **Backup/restore**: `bot_backup_YYYY_MM_DD_HH-mm-ss.tar.gz` (mode 0600, `-N` suffix instead of
-overwriting) with `dump.sql`, `receipts/`, `.env`. Restore makes a safety backup first, restores the DB,
+overwriting) with `dump.sql`, `receipts/`, `.env` (kept on purpose, owner decision: the docs say a
+backup must be kept like the secrets). Restore makes a safety backup first, restores the DB,
 only then replaces receipts; the route then runs `upgrade()` and `reschedule_all()`. Uploads come in
 5 MB chunks (max 400 = 2 GB); `MAX_CONTENT_LENGTH` is 10 MB per request.
 
