@@ -104,7 +104,8 @@ jobs:
 
   # The e2e suite (e2e/tests, inventory e2e/COVERAGE.md) against the built
   # image, MariaDB and Mailpit, the same way as locally: scripts/e2e.sh.
-  # CI=true gives every test one retry and an HTML report.
+  # CI=true gives every test one retry (a test that needed it fails the run)
+  # and an HTML report.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30

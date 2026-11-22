@@ -23,6 +23,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: 2,
   retries: CI ? 1 : 0,
+  // A retry keeps its trace, but a test that needed one fails the run.
+  failOnFlakyTests: CI,
   forbidOnly: CI,
   reporter: CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
