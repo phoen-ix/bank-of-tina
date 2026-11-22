@@ -65,8 +65,8 @@ On the fleet VM, Docker runs go through the fleet's `slot` gate (`slot heavy ban
 - Blueprint `url_for` is prefixed: `main.index`, `settings_bp.settings`, `analytics_bp.analytics`.
 - `email_service.py` imports stdlib `html`; never name a local variable `html` in a function that calls
   `html.escape()` (it becomes an unbound local - this crashed scheduled emails once).
-- Log models clip `message`/`recipient` to the column length (`@validates`): MariaDB strict mode rejects
-  over-long strings.
+- Log models and `Setting.value` clip to the column length (`@validates`), settings routes clip free text
+  with `_form_text()` before the duplicate check: MariaDB strict mode rejects over-long strings.
 - `migrations/env.py` applies `alembic.ini` logging only when nothing configured logging yet - otherwise
   `fileConfig()` disables every app logger after the startup `upgrade()`.
 

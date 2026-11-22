@@ -72,6 +72,16 @@ test('credentials form: saved, password kept when left blank, port suggestion', 
   await expectToast(page, /^\d+ email\(s\) sent, 0 failed\.$/)
 })
 
+test('over-long values are clipped to what the database holds, not a server error', async ({ page, app }) => {
+  const name = `Tina ${'x'.repeat(600)}`
+  await app.post('/settings/email', { ...SMTP, from_name: name })
+  await page.goto('/settings?tab=email')
+  await expect(page.getByLabel('From Name')).toHaveValue(name.slice(0, 500))
+  for (const label of ['SMTP Server', 'SMTP Username', 'SMTP Password', 'From Email', 'From Name', 'EHLO Name', 'Site URL']) {
+    await expect(page.getByLabel(label, { exact: true })).toHaveAttribute('maxlength', '500')
+  }
+})
+
 test('invalid port, EHLO name and site URL are refused by the server', async ({ app }) => {
   expect(await app.post('/settings/email', { ...SMTP, smtp_port: '70000' }, { error: true })).toContain('SMTP port must be a number between 1 and 65535.')
   expect(await app.post('/settings/email', { ...SMTP, smtp_ehlo_name: 'mx e2e' }, { error: true })).toContain('The EHLO name may only contain letters, digits, dots and hyphens.')

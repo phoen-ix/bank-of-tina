@@ -331,3 +331,51 @@ def test_settings_load_once_per_request(app, client, make_user):
         get_setting('currency_symbol')
         set_setting('currency_symbol', '$')
         assert get_setting('currency_symbol') == '$'
+
+
+def test_free_text_is_clipped_to_its_column(client, app):
+    # SQLite stores any length; MariaDB's strict mode refuses an over-long value with a 500
+    # (the e2e suite shows that). Here: what is stored fits, and a second add is no duplicate.
+    with app.app_context():
+        from extensions import db
+        from helpers import get_setting
+        from models import CommonBlacklist, CommonDescription, CommonItem
+
+        long = 'x' * 600
+        for _ in range(2):
+            client.post('/settings/common-items/add', data={'name': long})
+            client.post('/settings/common-descriptions/add', data={'value': long})
+            client.post('/settings/common-blacklist/add', data={'type': 'item', 'value': long})
+        assert db.session.execute(db.select(CommonItem.name)).scalars().all() == ['x' * 200]
+        assert db.session.execute(db.select(CommonDescription.value)).scalars().all() == ['x' * 500]
+        assert db.session.execute(db.select(CommonBlacklist.value)).scalars().all() == ['x' * 500]
+        client.post('/settings/email', data={'smtp_port': '587', 'from_name': long})
+        assert get_setting('from_name') == 'x' * 500
+
+
+def test_text_fields_stop_at_their_column_length(client, app):
+    # Each maxlength in settings.html is a copy of a column length.
+    import re
+
+    from models import CommonBlacklist, CommonDescription, CommonItem, Setting
+
+    tags = re.findall(r'<input\b[^>]*>', client.get('/settings').data.decode())
+
+    def maxlength(attr: str) -> int:
+        (tag,) = [t for t in tags if attr in t]
+        return int(re.search(r'maxlength="(\d+)"', tag).group(1))
+
+    assert maxlength('placeholder="New item name"') == CommonItem.name.type.length
+    assert maxlength('placeholder="New description"') == CommonDescription.value.type.length
+    for kind in ('Item name', 'Description'):
+        assert maxlength(f'placeholder="{kind} to blacklist"') == CommonBlacklist.value.type.length
+    for field in (
+        'smtp_server',
+        'smtp_username',
+        'smtp_password',
+        'from_email',
+        'from_name',
+        'smtp_ehlo_name',
+        'app_url',
+    ):
+        assert maxlength(f'name="{field}"') == Setting.value.type.length

@@ -9,7 +9,7 @@ from extensions import db
 
 
 def _fit(model: db.Model, key: str, value: str | None) -> str | None:
-    """Clip a log string to its column length (MariaDB strict mode rejects longer values)."""
+    """Clip a string to its column length (MariaDB strict mode rejects longer values)."""
     if value is None:
         return None
     return value[: type(model).__table__.c[key].type.length]
@@ -92,6 +92,10 @@ class Setting(db.Model):
 
     key = db.Column(db.String(100), primary_key=True)
     value = db.Column(db.String(500), nullable=True)
+
+    @validates('value')
+    def _fit_value(self, key: str, value: str | None) -> str | None:
+        return _fit(self, key, value)
 
 
 class CommonItem(db.Model):

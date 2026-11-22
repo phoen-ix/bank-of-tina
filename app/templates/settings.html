@@ -193,7 +193,7 @@
                         <form method="POST" action="{{ url_for('settings_bp.settings_email') }}">
                             <div class="mb-3">
                                 <label for="smtp_server" class="form-label">{{ _('SMTP Server') }}</label>
-                                <input type="text" class="form-control" id="smtp_server" name="smtp_server"
+                                <input type="text" class="form-control" id="smtp_server" name="smtp_server" maxlength="500"
                                        value="{{ cfg.smtp_server }}" placeholder="smtp.gmail.com">
                             </div>
                             <div class="mb-3">
@@ -212,12 +212,12 @@
                             </div>
                             <div class="mb-3">
                                 <label for="smtp_username" class="form-label">{{ _('SMTP Username') }}</label>
-                                <input type="text" class="form-control" id="smtp_username" name="smtp_username"
+                                <input type="text" class="form-control" id="smtp_username" name="smtp_username" maxlength="500"
                                        value="{{ cfg.smtp_username }}" autocomplete="username">
                             </div>
                             <div class="mb-3">
                                 <label for="smtp_password" class="form-label">{{ _('SMTP Password') }}</label>
-                                <input type="password" class="form-control" id="smtp_password" name="smtp_password"
+                                <input type="password" class="form-control" id="smtp_password" name="smtp_password" maxlength="500"
                                        placeholder="{{ '•••••••••' if cfg.smtp_password else '' }}"
                                        autocomplete="current-password">
                                 {% if cfg.smtp_password %}
@@ -226,23 +226,23 @@
                             </div>
                             <div class="mb-3">
                                 <label for="from_email" class="form-label">{{ _('From Email') }}</label>
-                                <input type="email" class="form-control" id="from_email" name="from_email"
+                                <input type="email" class="form-control" id="from_email" name="from_email" maxlength="500"
                                        value="{{ cfg.from_email }}">
                             </div>
                             <div class="mb-3">
                                 <label for="from_name" class="form-label">{{ _('From Name') }}</label>
-                                <input type="text" class="form-control" id="from_name" name="from_name"
+                                <input type="text" class="form-control" id="from_name" name="from_name" maxlength="500"
                                        value="{{ cfg.from_name }}">
                             </div>
                             <div class="mb-3">
                                 <label for="smtp_ehlo_name" class="form-label">{{ _('EHLO Name') }}</label>
-                                <input type="text" class="form-control" id="smtp_ehlo_name" name="smtp_ehlo_name"
+                                <input type="text" class="form-control" id="smtp_ehlo_name" name="smtp_ehlo_name" maxlength="500"
                                        value="{{ cfg.smtp_ehlo_name }}">
                                 <div class="form-text">{{ _('The name the app gives the SMTP server in EHLO. Empty: the domain of the From Email.') }}</div>
                             </div>
                             <div class="mb-3">
                                 <label for="app_url" class="form-label">{{ _('Site URL') }}</label>
-                                <input type="url" class="form-control" id="app_url" name="app_url"
+                                <input type="url" class="form-control" id="app_url" name="app_url" maxlength="500"
                                        value="{{ cfg.app_url }}" placeholder="https://tina.example.org">
                                 <div class="form-text">{{ _('The public address of the app. With it, the weekly email carries an unsubscribe link and one-click unsubscribe headers; behind a proxy with login, let /unsubscribe/ through. Empty: no unsubscribe link.') }}</div>
                             </div>
@@ -465,7 +465,7 @@
                     {{ _('These appear as autocomplete suggestions in expense item name fields.') }}
                 </p>
                 <form method="POST" action="{{ url_for('settings_bp.add_common_item') }}" class="d-flex gap-2 mb-3">
-                    <input type="text" class="form-control" name="name" placeholder="{{ _('New item name') }}" required>
+                    <input type="text" class="form-control" name="name" placeholder="{{ _('New item name') }}" maxlength="200" required>
                     <button type="submit" class="btn btn-success text-nowrap">
                         <i class="bi bi-plus"></i> {{ _('Add') }}
                     </button>
@@ -493,7 +493,7 @@
                 <p class="text-muted small mb-2">{{ _('Values listed here are never auto-collected, even if they meet the threshold.') }}</p>
                 <form method="POST" action="{{ url_for('settings_bp.add_common_blacklist') }}" class="d-flex gap-2 mb-3">
                     <input type="hidden" name="type" value="item">
-                    <input type="text" class="form-control" name="value" placeholder="{{ _('Item name to blacklist') }}" required>
+                    <input type="text" class="form-control" name="value" placeholder="{{ _('Item name to blacklist') }}" maxlength="500" required>
                     <button type="submit" class="btn btn-outline-secondary text-nowrap">
                         <i class="bi bi-plus"></i> {{ _('Add to blacklist') }}
                     </button>
@@ -529,7 +529,7 @@
                     {{ _('These appear as autocomplete suggestions in the transaction description field.') }}
                 </p>
                 <form method="POST" action="{{ url_for('settings_bp.add_common_description') }}" class="d-flex gap-2 mb-3">
-                    <input type="text" class="form-control" name="value" placeholder="{{ _('New description') }}" required>
+                    <input type="text" class="form-control" name="value" placeholder="{{ _('New description') }}" maxlength="500" required>
                     <button type="submit" class="btn btn-success text-nowrap">
                         <i class="bi bi-plus"></i> {{ _('Add') }}
                     </button>
@@ -557,7 +557,7 @@
                 <p class="text-muted small mb-2">{{ _('Values listed here are never auto-collected, even if they meet the threshold.') }}</p>
                 <form method="POST" action="{{ url_for('settings_bp.add_common_blacklist') }}" class="d-flex gap-2 mb-3">
                     <input type="hidden" name="type" value="description">
-                    <input type="text" class="form-control" name="value" placeholder="{{ _('Description to blacklist') }}" required>
+                    <input type="text" class="form-control" name="value" placeholder="{{ _('Description to blacklist') }}" maxlength="500" required>
                     <button type="submit" class="btn btn-outline-secondary text-nowrap">
                         <i class="bi bi-plus"></i> {{ _('Add to blacklist') }}
                     </button>

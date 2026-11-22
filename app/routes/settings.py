@@ -69,6 +69,11 @@ settings_bp = Blueprint('settings_bp', __name__)
 UPLOAD_ID_RE: re.Pattern[str] = re.compile(r'[a-f0-9-]{36}')
 
 
+def _form_text(field: str, column) -> str:
+    """A stripped form value cut to its column's length: MariaDB's strict mode refuses longer ones."""
+    return request.form.get(field, '').strip()[: column.type.length]
+
+
 def _cron_day(field: str, default: str) -> str:
     """A schedule day from the form; unknown values would make APScheduler raise."""
     day = request.form.get(field, default)
@@ -326,7 +331,7 @@ def api_common_prices() -> Response:
 
 @settings_bp.route('/settings/common-items/add', methods=['POST'])
 def add_common_item() -> Response:
-    name = request.form.get('name', '').strip()
+    name = _form_text('name', CommonItem.name)
     if not name:
         flash(_('Item name is required.'), 'error')
         return redirect(url_for('settings_bp.settings'))
@@ -349,7 +354,7 @@ def delete_common_item(item_id: int) -> Response:
 
 @settings_bp.route('/settings/common-descriptions/add', methods=['POST'])
 def add_common_description() -> Response:
-    value = request.form.get('value', '').strip()
+    value = _form_text('value', CommonDescription.value)
     if not value:
         flash(_('Description is required.'), 'error')
         return redirect(url_for('settings_bp.settings'))
@@ -411,7 +416,7 @@ def delete_common_price(item_id: int) -> Response:
 @settings_bp.route('/settings/common-blacklist/add', methods=['POST'])
 def add_common_blacklist() -> Response:
     bl_type = request.form.get('type', '').strip()
-    value = request.form.get('value', '').strip()
+    value = _form_text('value', CommonBlacklist.value)
     if bl_type not in ('item', 'description', 'price') or not value:
         flash(_('Invalid blacklist entry.'), 'error')
         return redirect(url_for('settings_bp.settings'))

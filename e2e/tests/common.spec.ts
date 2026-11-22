@@ -103,3 +103,23 @@ test('server-side checks: blank values and unknown ids', async ({ app }) => {
     expect((await app.api.post(`/settings/${kind}/99999999/delete`, { form: { csrf_token: token } })).status(), kind).toBe(404)
   }
 })
+
+test('over-long values are clipped to what the database holds, not a server error', async ({ page, app }) => {
+  // A form that sends more than a column holds: MariaDB's strict mode refused it with a 500.
+  const long = `${uid()} ${'x'.repeat(600)}`
+  for (let i = 0; i < 2; i++) {
+    await app.post('/settings/common-items/add', { name: long })
+    await app.post('/settings/common-descriptions/add', { value: long })
+    await app.post('/settings/common-blacklist/add', { type: 'item', value: long })
+  }
+  const items = (await (await app.api.get('/api/common-items')).json()).map((i: { name: string }) => i.name)
+  expect(items.filter((n: string) => long.startsWith(n))).toEqual([long.slice(0, 200)])
+  const descs = (await (await app.api.get('/api/common-descriptions')).json()).map((d: { value: string }) => d.value)
+  expect(descs.filter((v: string) => long.startsWith(v))).toEqual([long.slice(0, 500)])
+  await page.goto('/settings?tab=common-items')
+  await expect(card(page, 'Item Names').locator('.badge.bg-warning').filter({ hasText: long.slice(0, 500) })).toHaveCount(1)
+  // And the fields stop typing at the column length.
+  for (const [placeholder, max] of [['New item name', 200], ['Item name to blacklist', 500], ['New description', 500], ['Description to blacklist', 500]] as const) {
+    await expect(page.getByPlaceholder(placeholder)).toHaveAttribute('maxlength', String(max))
+  }
+})
