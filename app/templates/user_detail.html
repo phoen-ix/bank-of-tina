@@ -25,7 +25,7 @@
                     </dd>
 
                     <dt class="col-sm-4">{{ _('Member since:') }}</dt>
-                    <dd class="col-sm-8">{{ user.created_at.strftime('%Y-%m-%d') }}</dd>
+                    <dd class="col-sm-8">{{ user.created_at|localdt('%Y-%m-%d') }}</dd>
                 </dl>
 
 
@@ -154,7 +154,7 @@
                     </div>
                     <div class="mb-3">
                         <label for="editCreatedAt" class="form-label">{{ _('Member since') }}</label>
-                        <input type="date" class="form-control" id="editCreatedAt" name="created_at" value="{{ user.created_at.strftime('%Y-%m-%d') }}" required>
+                        <input type="date" class="form-control" id="editCreatedAt" name="created_at" value="{{ user.created_at|localdt('%Y-%m-%d') }}" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">{{ _('Weekly email report') }}</label>

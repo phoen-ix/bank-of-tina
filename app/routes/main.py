@@ -35,6 +35,7 @@ from helpers import (
     fmt_amount,
     get_setting,
     get_tpl,
+    local_day_start_utc,
     local_days_utc,
     local_month_utc,
     now_local,
@@ -213,7 +214,7 @@ def edit_user(user_id: int) -> Response:
         return redirect(url_for('main.user_detail', user_id=user_id))
 
     try:
-        user.created_at = datetime.strptime(created_at_str, '%Y-%m-%d')
+        user.created_at = local_day_start_utc(datetime.strptime(created_at_str, '%Y-%m-%d').date())
     except ValueError:
         flash(_('Invalid date format!'), 'error')
         return redirect(url_for('main.user_detail', user_id=user_id))

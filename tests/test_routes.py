@@ -1,4 +1,5 @@
 import json
+from datetime import date, datetime
 from decimal import Decimal
 
 
@@ -300,6 +301,27 @@ def test_user_edit(client, app, make_user):
         u = db.session.get(User, user.id)
         assert u.name == 'Edited'
         assert u.email == 'edited@test.com'
+
+
+def test_member_since_is_the_local_date(client, app, make_user):
+    # 23:30 UTC on Jan 1 is already Jan 2 in Vienna: shown, edited and stored as Jan 2.
+    with app.app_context():
+        from extensions import db
+        from helpers import set_setting, to_local
+        from models import User
+
+        set_setting('timezone', 'Europe/Vienna')
+        user = make_user(name='Late', email='late@test.com')
+        user.created_at = datetime(2026, 1, 1, 23, 30)
+        db.session.commit()
+        page = client.get(f'/user/{user.id}').data.decode()
+        assert '<dd class="col-sm-8">2026-01-02</dd>' in page
+        assert 'name="created_at" value="2026-01-02"' in page
+
+        data = {'name': 'Late', 'email': 'late@test.com', 'created_at': '2026-03-05'}
+        client.post(f'/user/{user.id}/edit', data=data)
+        db.session.expire_all()
+        assert to_local(db.session.get(User, user.id).created_at).date() == date(2026, 3, 5)
 
 
 def test_toggle_user_active(client, app, make_user):
