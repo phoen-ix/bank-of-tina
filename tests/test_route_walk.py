@@ -146,7 +146,7 @@ def test_every_post_refuses_a_form_without_its_token_and_takes_one_with_it(app, 
 def test_every_get_answers_without_a_server_error(app, client, seeded):
     with app.app_context():
         answers = {rule.endpoint: client.get(_url(app, rule, seeded)).status_code for rule in _rules(app, 'GET')}
-    assert {e: s for e, s in answers.items() if s >= 400} == {}
+    assert {e: s for e, s in answers.items() if s >= 500} == {}
 
 
 def test_rate_limits_as_declared_and_as_met(app, client, seeded, monkeypatch):
