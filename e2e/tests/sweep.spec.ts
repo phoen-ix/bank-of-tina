@@ -1,9 +1,11 @@
 import { App, expect, PNG, test, uid, type User } from './fixtures'
 
-/* Breadth: every GET route of `flask routes` (COVERAGE.md) as the one role the
- * app has - a visitor, there is no login. Pages must render their own title and
- * main heading without a page error, console error or 5xx (the guard fixture);
- * the JSON/asset routes must answer with the right type. */
+/* Breadth in a browser, as the one role the app has - a visitor, there is no
+ * login: the pages render their own title and main heading without a page
+ * error, console error or 5xx (the guard fixture); the JSON/asset routes answer
+ * with the right type. That EVERY route answers (each GET without an error,
+ * each POST only with its CSRF token) is walked from app.url_map in
+ * tests/test_route_walk.py, not from a list here. */
 
 let user: User
 let txId: number
