@@ -32,7 +32,18 @@ from backup_service import (
     run_restore,
     sweep_stale_uploads,
 )
-from config import BACKUP_DIR, CRON_DAYS, CURRENCIES, DEFAULT_ICON_BG, TEMPLATE_DEFAULTS, TEMPLATE_DEFAULTS_DE, THEMES
+from config import (
+    BACKUP_DIR,
+    CRON_DAYS,
+    CURRENCIES,
+    DEFAULT_ICON_BG,
+    LOG_KEEP,
+    TEMPLATE_COLOR_KEYS,
+    TEMPLATE_DEFAULTS,
+    TEMPLATE_DEFAULTS_DE,
+    TEMPLATE_TEXT_KEYS,
+    THEMES,
+)
 from email_service import SMTP_SECURITY_MODES, build_admin_summary_email, build_email_html, send_all_emails
 from extensions import db, limiter, scheduler
 from helpers import (
@@ -116,22 +127,8 @@ def settings() -> str:
         'common_descriptions_threshold': get_setting('common_descriptions_threshold', '5'),
         'common_prices_auto': get_setting('common_prices_auto', '0'),
         'common_prices_threshold': get_setting('common_prices_threshold', '5'),
-        'color_navbar': get_tpl('color_navbar'),
-        'color_email_grad_start': get_tpl('color_email_grad_start'),
-        'color_email_grad_end': get_tpl('color_email_grad_end'),
-        'color_balance_positive': get_tpl('color_balance_positive'),
-        'color_balance_negative': get_tpl('color_balance_negative'),
-        'tpl_email_subject': get_tpl('tpl_email_subject'),
-        'tpl_email_greeting': get_tpl('tpl_email_greeting'),
-        'tpl_email_intro': get_tpl('tpl_email_intro'),
-        'tpl_email_footer1': get_tpl('tpl_email_footer1'),
-        'tpl_email_footer2': get_tpl('tpl_email_footer2'),
-        'tpl_admin_subject': get_tpl('tpl_admin_subject'),
-        'tpl_admin_intro': get_tpl('tpl_admin_intro'),
-        'tpl_admin_footer': get_tpl('tpl_admin_footer'),
+        **{key: get_tpl(key) for key in TEMPLATE_DEFAULTS},
         'admin_summary_include_emails': get_setting('admin_summary_include_emails', '0'),
-        'tpl_backup_subject': get_tpl('tpl_backup_subject'),
-        'tpl_backup_footer': get_tpl('tpl_backup_footer'),
         'backup_enabled': get_setting('backup_enabled', '0'),
         'backup_debug': get_setting('backup_debug', '0'),
         'backup_admin_email': get_setting('backup_admin_email', '0'),
@@ -154,10 +151,10 @@ def settings() -> str:
         .all()
     )
     auto_collect_logs = (
-        db.session.execute(db.select(AutoCollectLog).order_by(AutoCollectLog.id.desc()).limit(500)).scalars().all()
+        db.session.execute(db.select(AutoCollectLog).order_by(AutoCollectLog.id.desc()).limit(LOG_KEEP)).scalars().all()
     )
-    email_logs = db.session.execute(db.select(EmailLog).order_by(EmailLog.id.desc()).limit(500)).scalars().all()
-    backup_logs = db.session.execute(db.select(BackupLog).order_by(BackupLog.id.desc()).limit(500)).scalars().all()
+    email_logs = db.session.execute(db.select(EmailLog).order_by(EmailLog.id.desc()).limit(LOG_KEEP)).scalars().all()
+    backup_logs = db.session.execute(db.select(BackupLog).order_by(BackupLog.id.desc()).limit(LOG_KEEP)).scalars().all()
     backups = _list_backups()
     all_users = db.session.execute(db.select(User).order_by(User.name)).scalars().all()
     timezone_groups = {}
@@ -178,6 +175,7 @@ def settings() -> str:
         all_users=all_users,
         timezone_groups=timezone_groups,
         themes=THEMES,
+        color_keys=TEMPLATE_COLOR_KEYS,
         current_theme=detect_theme(),
         currencies=CURRENCIES,
         tpl_defaults=TEMPLATE_DEFAULTS_DE if cfg['language'] == 'de' else TEMPLATE_DEFAULTS,
@@ -528,27 +526,6 @@ def settings_common_auto_clear_log() -> Response:
     db.session.commit()
     flash(_('Debug log cleared.'), 'success')
     return redirect(url_for('settings_bp.settings'))
-
-
-TEMPLATE_COLOR_KEYS = [
-    'color_navbar',
-    'color_email_grad_start',
-    'color_email_grad_end',
-    'color_balance_positive',
-    'color_balance_negative',
-]
-TEMPLATE_TEXT_KEYS = [
-    'tpl_email_subject',
-    'tpl_email_greeting',
-    'tpl_email_intro',
-    'tpl_email_footer1',
-    'tpl_email_footer2',
-    'tpl_admin_subject',
-    'tpl_admin_intro',
-    'tpl_admin_footer',
-    'tpl_backup_subject',
-    'tpl_backup_footer',
-]
 
 
 def _store_unless_default(key: str, value: str, default: str) -> None:

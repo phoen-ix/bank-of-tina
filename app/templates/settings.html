@@ -1606,8 +1606,7 @@ function applyThemePreset(key) {
     if (key === 'custom') return;
     const t = THEMES[key];
     if (!t) return;
-    const colorFields = ['color_navbar', 'color_email_grad_start', 'color_email_grad_end',
-                         'color_balance_positive', 'color_balance_negative'];
+    const colorFields = {{ color_keys|tojson }};
     colorFields.forEach(function(field) {
         const picker = document.getElementById(field);
         const hex    = document.getElementById(field + '_hex');

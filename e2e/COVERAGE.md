@@ -5,7 +5,7 @@ Generated 2026-10-31 from two extraction commands, run from the repo root:
 ```bash
 # 1. Every route (53 rules + /static): 
 (cd app && FLASK_TESTING=1 SECRET_KEY=x SQLALCHEMY_DATABASE_URI=sqlite:// flask routes)
-# 2. Every form, confirm/alert dialog and tab/modal/collapse/dropdown toggle in the templates (90 lines):
+# 2. Every form, confirm/alert dialog and tab/modal/collapse/dropdown toggle in the templates (91 lines):
 grep -nE '<form|data-confirm=|confirm\(|alert\(|data-bs-toggle="(tab|modal|collapse|dropdown)"' app/templates/*.html
 ```
 
@@ -14,8 +14,9 @@ Register, verify, login, logout, password reset and 2FA do not exist. The cross-
 that do exist are the language switch, the theme colours, the PWA/offline mode and the
 per-client rate limit.
 
-**Items: 139 · ✅ 137 · ❌ 2** (both (c), covered by pytest).
-Tests: `npx playwright test --list` (102 tests in 15 files, including the setup step). File names below are relative to
+**Items: 150 · ✅ 148 · ❌ 2** (both (c), covered by pytest). `tests/test_lists_agree.py` checks the route rows
+against `app.url_map` and these counts against the rows.
+Tests: `npx playwright test --list` (114 tests in 16 files, including the setup step). File names below are relative to
 `e2e/tests/`. "sweep" = `sweep.spec.ts › visitor (no login) › …`.
 
 ## 1. Routes (`flask routes`) × visitor
@@ -138,14 +139,14 @@ Tests: `npx playwright test --list` (102 tests in 15 files, including the setup 
 | 109 | General: default empty item rows (incl. 0) | ✅ global/general.spec.ts › default empty item rows on the expense form |
 | 110 | General: site admin (hidden on dashboard, enables admin emails, inactive admin stays) | ✅ global/general.spec.ts › site admin: hidden from the dashboard, enables the admin emails |
 | 111 | Email: credentials, password kept, encryption → port suggestion, EHLO name and site URL with their help texts | ✅ global/email.spec.ts › credentials form: saved, password kept when left blank, port suggestion |
-| 112 | Email: invalid port, EHLO name, site URL | ✅ global/email.spec.ts › invalid port, EHLO name and site URL are refused by the server |
+| 112 | Email: invalid port, EHLO name, site URL; over-long values clipped | ✅ global/email.spec.ts › invalid port, EHLO name and site URL are refused by the server; over-long values are clipped to what the database holds, not a server error |
 | 113 | Email: Send Now (Mailpit), opt-out, admin summary, debug log, Clear Log confirm | ✅ global/email.spec.ts › Send Now: every opted-in user gets their balance, the admin a summary |
 | 114 | Email: SMTP failure | ✅ global/email.spec.ts › a broken SMTP server: every send fails, and the failures are logged |
 | 115 | Email: sending switched off | ✅ global/email.spec.ts › sending switched off: Send Now does nothing |
 | 116 | Email: auto-schedule switch shows/hides fields, summary line | ✅ global/email.spec.ts › auto-schedule: enable, the summary line, disable |
 | 117 | Scheduled runs firing (email, auto-collect, backup + status email to the admin) | ❌ (c) the jobs run in the app's own clock; `tests/test_backup.py::test_backup_job_prunes_to_keep_and_mails_admin` runs the backup job (retention pruning, status mail to the admin), `tests/test_email_sending.py::test_backup_status_mail_failure_is_logged` its mail failure, `tests/test_validation.py::test_timezone_change_reschedules_backup_job` / `test_broken_schedule_settings_do_not_block_startup` the scheduling; the e2e suite drives the same code through Send Now / Run Now / Create Backup Now |
 | 118 | Common: global autocomplete switch | ✅ global/autocollect.spec.ts › switching autocomplete off empties every suggestion list |
-| 119 | Common: item names add (no duplicates) / remove confirm | ✅ common.spec.ts › item names: add, no duplicates, autocomplete, remove |
+| 119 | Common: item names add (no duplicates) / remove confirm | ✅ common.spec.ts › item names: add, no duplicates, autocomplete, remove; over-long values are clipped to what the database holds, not a server error |
 | 120 | Common: descriptions add / remove confirm | ✅ common.spec.ts › descriptions: add and remove |
 | 121 | Common: prices (comma input) add / invalid / remove confirm | ✅ common.spec.ts › prices: comma input, display, invalid input, remove |
 | 122 | Common: three blacklists add / remove, price normalised, invalid | ✅ common.spec.ts › blacklists: item, description and price (normalised) |
@@ -169,8 +170,27 @@ Tests: `npx playwright test --list` (102 tests in 15 files, including the setup 
 | # | Item | Test |
 |---|---|---|
 | 137 | 404 page: unknown user / transaction / receipt / backup file / route; POST actions on unknown ids | ✅ sweep › error states: 404 for unknown ids, files and routes; users.spec.ts › unknown user ids answer 404 on every user action |
-| 138 | Form without CSRF token: back to the form with "The form has expired" | ✅ errors.spec.ts › a form posted without its CSRF token is refused with a message |
-| 139 | 429: per-client rate limit, message, other clients unaffected | ✅ errors.spec.ts › rate limit: the 11th new user within a minute is refused with a message; errors.spec.ts › rate limit is per client: another client can still add users |
+| 138 | Form without CSRF token: back to the form with "The form has expired" | ✅ errors.spec.ts › a form posted without its CSRF token is refused with a message (every POST route: `tests/test_route_walk.py`) |
+| 139 | 429: per-client rate limit, message, other clients unaffected | ✅ errors.spec.ts › rate limit: the 11th new user within a minute is refused with a message; errors.spec.ts › rate limit is per client: another client can still add users (all five limits: `tests/test_route_walk.py`) |
+
+## 4. The same action twice in a row
+
+Every other test does an action once on a fresh page; these do it twice, by mouse and keyboard
+(`repeat.spec.ts`, and the `twice:` tests of the global specs).
+
+| # | Item | Test |
+|---|---|---|
+| 140 | Edit user dialog: Cancel / × / Escape drop the typed values, the next Save stores none | ✅ repeat.spec.ts › edit member dialog: Cancel, × and Escape drop what was typed, the next Save stores none of it |
+| 141 | Two users added in a row | ✅ repeat.spec.ts › two members added in a row on the Users tab |
+| 142 | Two expenses in a row (the second form starts empty) | ✅ repeat.spec.ts › two expenses in a row: the second form starts empty, both are recorded |
+| 143 | Double-clicked submit (expense, deposit) records once | ✅ repeat.spec.ts › a double-clicked submit records once |
+| 144 | Back after a submit, send the form again | ✅ repeat.spec.ts › Back after a deposit: the form can be sent again |
+| 145 | Add Item twice | ✅ repeat.spec.ts › Add Item twice: two new empty rows, both counted |
+| 146 | One transaction edited twice, balance after each | ✅ repeat.spec.ts › one deposit edited twice: the balance follows each edit |
+| 147 | Auto-collect Run Now twice (no duplicate, no empty suggestion) | ✅ global/autocollect.spec.ts › twice: Run Now a second time adds nothing more, and never an empty suggestion |
+| 148 | Unsubscribe link used twice | ✅ global/email.spec.ts › twice: the unsubscribe link used a second time still works, and no mail follows |
+| 149 | Two backups in a row (newest first) | ✅ global/backup.spec.ts › twice: two backups in a row, then a refused upload and a good one |
+| 150 | A good backup upload after a refused one | ✅ global/backup.spec.ts › twice: two backups in a row, then a refused upload and a good one |
 
 Not counted as items: the docs tour (`e2e/docs/`, its own render check) and the German
 translation of every string (covered by `pybabel` catalogs and `tests/test_i18n.py`; the

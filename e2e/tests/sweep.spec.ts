@@ -85,7 +85,7 @@ test.describe('visitor (no login)', () => {
 
     const sw = await request.get('/sw.js')
     expect(sw.headers()['content-type']).toContain('javascript')
-    expect(await sw.text()).toContain("const CACHE = 'bot-v3'")
+    expect(await sw.text()).toMatch(/const CACHE = 'bot-v\d+'/)
     const icon = await request.get('/favicon.ico')
     expect(icon.headers()['content-type']).toBe('image/png')
     const rec = await request.get(`/receipt/${receipt}`)

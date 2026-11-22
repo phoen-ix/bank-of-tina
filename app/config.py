@@ -76,13 +76,11 @@ TEMPLATE_DEFAULTS: dict[str, str] = {
     'tpl_backup_subject': 'Bank of Tina - Backup [BackupStatus] ([Date])',
     'tpl_backup_footer': 'This is an automated backup report from the Bank of Tina system.',
 }
+TEMPLATE_COLOR_KEYS: list[str] = [k for k in TEMPLATE_DEFAULTS if k.startswith('color_')]
+TEMPLATE_TEXT_KEYS: list[str] = [k for k in TEMPLATE_DEFAULTS if k.startswith('tpl_')]
 
 TEMPLATE_DEFAULTS_DE: dict[str, str] = {
-    'color_navbar': '#7f8dbb',
-    'color_email_grad_start': '#7f8dbb',
-    'color_email_grad_end': '#ffffff',
-    'color_balance_positive': '#5a9a7a',
-    'color_balance_negative': '#c9534a',
+    **{k: TEMPLATE_DEFAULTS[k] for k in TEMPLATE_COLOR_KEYS},  # colours are language-independent
     'tpl_email_subject': 'Bank of Tina - Wöchentliches Saldo-Update ([Date])',
     'tpl_email_greeting': 'Hallo [Name],',
     'tpl_email_intro': 'Hier ist dein wöchentliches Update von der Bank of Tina:',
@@ -95,7 +93,7 @@ TEMPLATE_DEFAULTS_DE: dict[str, str] = {
     'tpl_backup_footer': 'Dies ist ein automatischer Backup-Bericht vom Bank of Tina System.',
 }
 
-DEFAULT_ICON_BG: str = '#7f8dbb'
+DEFAULT_ICON_BG: str = TEMPLATE_DEFAULTS['color_navbar']
 
 # (symbol, name) choices for the currency_symbol setting.
 CURRENCIES = [

@@ -299,18 +299,11 @@ def generate_and_save_icons(bg_hex: str) -> str:
 
 def detect_theme() -> str:
     """Return the key of the active preset theme, or 'custom'."""
-    from config import THEMES
+    from config import TEMPLATE_COLOR_KEYS, THEMES
 
-    color_keys = [
-        'color_navbar',
-        'color_email_grad_start',
-        'color_email_grad_end',
-        'color_balance_positive',
-        'color_balance_negative',
-    ]
-    current = {k: get_tpl(k) for k in color_keys}
+    current = {k: get_tpl(k) for k in TEMPLATE_COLOR_KEYS}
     for theme_key, theme in THEMES.items():
-        if all(current[k] == theme[k] for k in color_keys):
+        if all(current[k] == theme[k] for k in TEMPLATE_COLOR_KEYS):
             return theme_key
     return 'custom'
 

@@ -56,7 +56,8 @@ On the fleet VM, Docker runs go through the fleet's `slot` gate (`slot heavy ban
   `'{{ _('...') }}'` (gettext output is not escaped).
 - CSP is nonce-based (`script-src 'self' 'nonce-…'`): no inline event handlers; scripts carry
   `nonce="{{ csp_nonce }}"`. All frontend libraries are self-hosted under `static/vendor/` - no CDN.
-- `sw.js` cache constant is `'bot-v3'`; bump it when `offline.html` changes.
+- `sw.js` cache constant is `'bot-v3'`; bump it when `offline.html` changes (`tests/test_lists_agree.py` pins
+  it to the page's hash).
 
 **Code structure**
 - Never import from `app.py`; import `db`, `csrf`, `scheduler`, `limiter`, `babel` from `extensions.py`.
@@ -109,7 +110,11 @@ On the fleet VM, Docker runs go through the fleet's `slot` gate (`slot heavy ban
   per-client rate limits (10 users/min, 30 transactions/min) never couple two tests.
 - Mail goes to Mailpit (compose profile `mail`, host `mailpit:1025`, API on `PORT_BASE+5`); a page
   error, console error or 5xx fails any test (`guard` fixture; `guard.allow()` for expected ones).
-- New UI text: update COVERAGE.md and add the row's test.
+- New UI text: update COVERAGE.md and add the row's test (`tests/test_lists_agree.py` checks its route rows
+  and counts). `repeat.spec.ts` does each action twice in a row.
+- A step a person would not take (sleep, force, synthetic event, retry loop, click-then-leave) is a product
+  finding: `tests/test_test_hygiene.py` fails on it; a kept use goes on its allowlist with a reason.
+  `cd e2e && npm run typecheck && npm run lint` (no floating promises) runs in CI.
 
 **Docs tour and fleet**
 - Never test against a checkout's plain `docker compose up`: it uses `./mariadb-data` and the project
@@ -182,7 +187,9 @@ local day T; weekly samples up to 90 days, monthly beyond.
 empties all tables, removes scheduler jobs and sets `language='en'` (tests see English msgids).
 `backup_dir` points `BACKUP_DIR`/`UPLOAD_FOLDER` at tmp dirs; tests mock `subprocess.run` / `smtplib`.
 - CSRF is off; the limiter is switched off with `limiter.enabled = False` (`RATELIMIT_ENABLED` is only
-  read in `init_app`, which already ran at import).
+  read in `init_app`, which already ran at import). `test_route_walk.py` turns both on to walk every rule of
+  `app.url_map` (CSRF per POST, no error per GET, the pinned rate limits); `test_visibility_people.py` is the
+  member-kind x way-in table.
 - Test requests share the test's app context (and `g`, session): Flask-Babel caches the locale on
   `g._flask_babel.babel_locale` - clear it when switching languages mid-test; set `timezone` before the
   first request.

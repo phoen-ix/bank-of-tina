@@ -11,7 +11,8 @@ test.describe('service worker', () => {
     guard.allow(/ERR_INTERNET_DISCONNECTED|Failed to load resource/)
     await page.goto('/')
     await page.evaluate(() => navigator.serviceWorker.ready)
-    await expect.poll(() => page.evaluate(() => caches.has('bot-v3'))).toBe(true)
+    const cache = /const CACHE = '([^']+)'/.exec(await (await page.request.get('/sw.js')).text())![1]
+    await expect.poll(() => page.evaluate((name) => caches.has(name), cache)).toBe(true)
     await context.setOffline(true)
     await page.goto('/transactions').catch(() => {})
     await expect(page.getByRole('heading', { name: "You're offline" })).toBeVisible()
