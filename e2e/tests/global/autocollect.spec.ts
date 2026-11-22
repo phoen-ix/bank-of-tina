@@ -87,3 +87,27 @@ test('auto-collect: schedule, Run Now promotes frequent values, blacklist wins, 
   await expectToast(page, 'Auto-collect schedule disabled.')
   await expect(page.getByText('Auto-collect runs')).toHaveCount(0)
 })
+
+test('twice: Run Now a second time adds nothing more, and never an empty suggestion', async ({ page, app }) => {
+  const id = uid()
+  const [buyer, a] = [await app.addUser(), await app.addUser()]
+  for (let i = 0; i < 2; i++) await app.expense(buyer, `Twice ${id}`, [[`Pretzel ${id}`, '1.10', a]])
+  await app.post('/settings/common-auto', {
+    ...OFF, common_auto_debug: '1', common_items_auto: '1', common_items_threshold: '2',
+    common_descriptions_auto: '1', common_descriptions_threshold: '2',
+  })
+  await page.goto('/settings?tab=common-items')
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole('button', { name: 'Run Now' }).click()
+    await expectToast(page, 'Auto-collect job ran successfully.')
+  }
+  const log = commonTab(page).locator('pre')
+  await expect(log).toContainText('Run complete: 0 added')
+  expect((await log.textContent())!.split(`Added "Pretzel ${id}"`)).toHaveLength(2)
+
+  await page.goto('/transaction/add')
+  await expect(page.locator(`#commonItemsList option[value="Pretzel ${id}"]`)).toHaveCount(1)
+  await expect(page.locator(`#commonDescriptionsList option[value="Twice ${id}"]`)).toHaveCount(1)
+  // Deposits without a description are no suggestion.
+  await expect(page.locator('#commonDescriptionsList option[value=""]')).toHaveCount(0)
+})

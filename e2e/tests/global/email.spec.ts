@@ -149,6 +149,23 @@ test('unsubscribe: the link asks first, its button and the one-click POST stop t
   expect(await mails(request, b.email)).toHaveLength(1)
 })
 
+test('twice: the unsubscribe link used a second time still works, and no mail follows', async ({ page, app, request }) => {
+  const a = await app.addUser()
+  await sendNow(page)
+  await expectToast(page, /^\d+ email\(s\) sent, 0 failed\.$/)
+  const [mail] = await mails(request, a.email)
+  const text: string = (await (await request.get(`${MAILPIT}/api/v1/message/${mail.ID}`)).json()).Text
+  const link = /\/unsubscribe\/[\w.-]+/.exec(text)![0]
+  for (let i = 0; i < 2; i++) {
+    await page.goto(link)
+    await page.getByRole('button', { name: 'Unsubscribe' }).click()
+    await expect(page.getByText(`${a.name} no longer gets the weekly balance email.`)).toBeVisible()
+  }
+  await sendNow(page)
+  await expectToast(page, /^\d+ email\(s\) sent, 0 failed\.$/)
+  expect(await mails(request, a.email)).toHaveLength(1)
+})
+
 test('a broken SMTP server: every send fails, and the failures are logged', async ({ page, app }) => {
   const a = await app.addUser()
   await app.post('/settings/email', { ...SMTP, smtp_port: '1026' })

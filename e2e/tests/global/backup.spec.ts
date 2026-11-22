@@ -142,3 +142,30 @@ test('schedule: enable with retention, summary line, debug log, disable', async 
   await expectToast(page, 'Backup schedule disabled.')
   await expect(tab.getByText('Backups run')).toHaveCount(0)
 })
+
+test('twice: two backups in a row, then a refused upload and a good one', async ({ page, guard }) => {
+  guard.allow(/400/)
+  const first = await createBackup(page)
+  const second = await createBackup(page)
+  expect(second).not.toBe(first)
+  // Newest first, also when both were made in the same second ("-1").
+  const listed = await page.locator('#tab-backup td.font-monospace').allTextContents()
+  expect(listed.indexOf(second)).toBeGreaterThanOrEqual(0)
+  expect(listed.indexOf(second)).toBeLessThan(listed.indexOf(first))
+
+  const download = page.waitForEvent('download')
+  await row(page, second).getByRole('link', { name: 'Download' }).click()
+  const archive = (await (await download).path())!
+  const bar = page.locator('#uploadProgressBar')
+  await page.locator('#backupFileInput').setInputFiles({ name: 'notes.tar.gz', mimeType: 'application/gzip', buffer: Buffer.from('not a tar file') })
+  await page.locator('#uploadBtn').click()
+  await expect(page.locator('#uploadStatus')).toHaveText('Upload error: The uploaded file is not a backup archive.')
+  await expect(bar).toHaveClass(/bg-danger/)
+  await page.locator('#backupFileInput').setInputFiles(archive)
+  await page.locator('#uploadBtn').click()
+  await expect(page.locator('#uploadStatus')).toContainText('Upload complete: bot_backup_')
+  await expect(bar).not.toHaveClass(/bg-danger/)
+  await expect(bar).toHaveText('100%')
+  const uploaded = (await page.locator('#uploadStatus').textContent())!.replace('Upload complete: ', '').trim()
+  await expect(row(page, uploaded)).toBeVisible()
+})
