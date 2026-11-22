@@ -96,6 +96,7 @@ def auto_collect_common() -> None:
         }
         rows = db.session.execute(
             db.select(Transaction.description, func.count(Transaction.id))
+            .where(Transaction.description != '')  # optional for deposits and withdrawals
             .group_by(Transaction.description)
             .having(func.count(Transaction.id) >= threshold)
         ).all()

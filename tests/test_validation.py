@@ -187,6 +187,21 @@ def test_price_blacklist_is_normalized_and_matches(client, app, make_user):
         assert prices == {Decimal('5.00')}
 
 
+def test_auto_collect_skips_blank_descriptions(client, app, make_user):
+    # Deposits and withdrawals may have no description; '' is not a suggestion.
+    with app.app_context():
+        from helpers import set_setting
+
+        user = make_user()
+        for _ in range(2):
+            client.post('/transaction/add', data={'transaction_type': 'deposit', 'user_id': user.id, 'amount': '1'})
+        set_setting('common_descriptions_auto', '1')
+        set_setting('common_descriptions_threshold', '2')
+
+        client.post('/settings/common-auto/run')
+        assert client.get('/api/common-descriptions').json == []
+
+
 def test_log_messages_are_clipped_to_column_length(app):
     with app.app_context():
         from models import AutoCollectLog, BackupLog, EmailLog
