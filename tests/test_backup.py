@@ -284,6 +284,25 @@ def test_migrations_keep_app_logging(app):
         assert logging.getLogger(name).disabled is False
 
 
+def test_prune_keeps_the_newest_archives_not_the_last_names(app, backup_dir):
+    # Same second: the second archive is '-1', which sorts before its older base by name.
+    import backup_service
+
+    older, newer, newest = (
+        'bot_backup_2026_01_01_03-00-00.tar.gz',
+        'bot_backup_2026_01_01_03-00-00-1.tar.gz',
+        'bot_backup_2026_01_02_03-00-00.tar.gz',
+    )
+    for age, name in enumerate((newest, newer, older)):
+        (backup_dir / name).write_bytes(b'x')
+        os.utime(backup_dir / name, (1_800_000_000 - age * 60,) * 2)
+
+    with app.app_context():
+        assert [b['filename'] for b in backup_service._list_backups()] == [newest, newer, older]
+        backup_service._prune_old_backups(2)
+    assert sorted(p.name for p in backup_dir.iterdir()) == sorted([newest, newer])
+
+
 def test_backup_job_prunes_to_keep_and_mails_admin(app, backup_dir, make_user, monkeypatch):
     import scheduler_jobs
     from extensions import scheduler

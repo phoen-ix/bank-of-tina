@@ -217,30 +217,34 @@ def assemble_upload(chunk_dir: str, total_chunks: int) -> tuple[bool, str]:
         shutil.rmtree(chunk_dir, ignore_errors=True)
 
 
+def _backups_newest_first() -> list[str]:
+    """Archive names by age, not by name: a same-second '-1' archive sorts before its base."""
+    if not os.path.exists(BACKUP_DIR):
+        return []
+    names = [f for f in os.listdir(BACKUP_DIR) if BACKUP_FILENAME_RE.fullmatch(f)]
+    return sorted(names, key=lambda f: (os.stat(os.path.join(BACKUP_DIR, f)).st_mtime_ns, f), reverse=True)
+
+
 def _prune_old_backups(keep: int) -> None:
     """Delete oldest backups keeping only the most recent `keep` files."""
     if keep <= 0:
         return
-    files = sorted(f for f in os.listdir(BACKUP_DIR) if BACKUP_FILENAME_RE.fullmatch(f))
-    while len(files) > keep:
-        os.remove(os.path.join(BACKUP_DIR, files.pop(0)))
+    for f in _backups_newest_first()[keep:]:
+        os.remove(os.path.join(BACKUP_DIR, f))
 
 
 def _list_backups() -> list[dict[str, str | int | datetime]]:
     """Return list of dicts with backup file info, newest first."""
     backups: list[dict[str, str | int | datetime]] = []
-    if os.path.exists(BACKUP_DIR):
-        for f in sorted(os.listdir(BACKUP_DIR), reverse=True):
-            if BACKUP_FILENAME_RE.fullmatch(f):
-                fpath = os.path.join(BACKUP_DIR, f)
-                stat = os.stat(fpath)
-                backups.append(
-                    {
-                        'filename': f,
-                        'size': stat.st_size,
-                        'modified': datetime.fromtimestamp(stat.st_mtime, tz=UTC),
-                    }
-                )
+    for f in _backups_newest_first():
+        stat = os.stat(os.path.join(BACKUP_DIR, f))
+        backups.append(
+            {
+                'filename': f,
+                'size': stat.st_size,
+                'modified': datetime.fromtimestamp(stat.st_mtime, tz=UTC),
+            }
+        )
     return backups
 
 

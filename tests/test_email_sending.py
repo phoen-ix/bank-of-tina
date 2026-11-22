@@ -293,7 +293,9 @@ def test_send_now_flashes_a_failed_admin_summary(app, client, smtp, make_user, m
         set_setting('admin_summary_email', '1')
         original = Mailer.send
         monkeypatch.setattr(
-            Mailer, 'send', lambda self, to, *a: (False, 'mailbox full') if to == admin.email else original(self, to, *a)
+            Mailer,
+            'send',
+            lambda self, to, *a: (False, 'mailbox full') if to == admin.email else original(self, to, *a),
         )
 
         page = client.post('/settings/send-now', follow_redirects=True).data.decode()
