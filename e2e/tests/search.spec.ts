@@ -34,7 +34,9 @@ test('text matches description, notes and item names; % and _ are literal', asyn
   await expect(await search(`jar ${id}`)).toHaveCount(1)
   await expect(await search(`100% ${id}`)).toHaveCount(1)
   await expect(page.locator('.card-footer')).toHaveText(/1 transaction\(s\) found\s*\(showing page 1 of 1\)/)
-  await expect(await search(`10_ ${id}`)).toHaveCount(0)
+  const none = await search(`10_ ${id}`)
+  await expect(page.getByText('No transactions found for your search.')).toBeVisible()
+  await expect(none).toHaveCount(0)
 })
 
 test('advanced filters: type, user, dates, amounts, receipt', async ({ page, app }) => {

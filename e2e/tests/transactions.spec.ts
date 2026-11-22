@@ -1,4 +1,4 @@
-import { acceptNextDialog, expect, expectToast, PNG, test, uid } from './fixtures'
+import { acceptNextDialog, expect, expectToast, GENERAL, PNG, test, uid } from './fixtures'
 
 /* All Transactions (month view), editing and deleting. Each test writes into a
  * month nobody else uses (app.freeMonth()), so counts and totals are its own. */
@@ -34,19 +34,21 @@ test('month view: day groups, details, totals per type, user links', async ({ pa
 test('month navigation: previous/next, jump selects, current month', async ({ page, app }) => {
   // A transaction in 2024 makes the year select start there.
   await app.deposit(await app.addUser(), '1', `Old ${uid()}`, { date: '2024-05-02T10:00' })
+  // The app's month (its timezone, GENERAL.timezone), not the runner's: CI runs in UTC.
+  const parts = new Intl.DateTimeFormat('en', { timeZone: GENERAL.timezone, year: 'numeric', month: 'numeric' }).formatToParts(new Date())
+  const [year, month] = ['year', 'month'].map((t) => Number(parts.find((p) => p.type === t)!.value))
   await page.goto('/transactions')
-  const now = new Date()
   await expect(page.getByRole('button', { name: 'Next month' })).toBeDisabled()
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue(String(now.getMonth() + 1))
+  await expect(page.getByLabel('Month', { exact: true })).toHaveValue(String(month))
   await page.getByRole('link', { name: 'Previous month' }).click()
-  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+  const prev = new Date(year, month - 2, 1)
   await expect(page).toHaveURL(`/transactions?year=${prev.getFullYear()}&month=${prev.getMonth() + 1}`)
   await page.getByRole('link', { name: 'Next month' }).click()
   await expect(page.getByRole('button', { name: 'Next month' })).toBeDisabled()
 
-  const other = now.getMonth() === 1 ? 3 : 2
+  const other = month === 2 ? 3 : 2
   await page.getByLabel('Month', { exact: true }).selectOption(String(other))
-  await expect(page).toHaveURL(`/transactions?year=${now.getFullYear()}&month=${other}`)
+  await expect(page).toHaveURL(`/transactions?year=${year}&month=${other}`)
   await page.getByLabel('Year', { exact: true }).selectOption('2024')
   await expect(page).toHaveURL(`/transactions?year=2024&month=${other}`)
 
