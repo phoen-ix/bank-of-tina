@@ -49,13 +49,17 @@ def test_tx_type_filter_translates(app, client, clean_db):
     """Verify the tx_type filter translates transaction types."""
     from flask import g
 
+    from extensions import db
+    from models import User
+
     # Create a user and deposit via routes
     client.post('/user/add', data={'name': 'TestUser', 'email': 't@x.com'})
+    user_id = db.session.execute(db.select(User.id)).scalar_one()  # not 1 on MariaDB: ids are not reused
     client.post(
         '/transaction/add',
         data={
             'transaction_type': 'deposit',
-            'user_id': '1',
+            'user_id': str(user_id),
             'amount': '50',
             'description': 'Test dep',
         },

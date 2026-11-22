@@ -4,7 +4,9 @@ import sys
 # Must set env vars BEFORE importing app
 os.environ['FLASK_TESTING'] = '1'
 os.environ['SECRET_KEY'] = 'test-key-not-for-production'
-os.environ['SQLALCHEMY_DATABASE_URI'] = 'sqlite://'
+# SQLite in memory unless TEST_DATABASE_URL names a throwaway database (CI's MariaDB job): the
+# suite empties every table. A test-only name, so an app's own DB URL in the shell is never used.
+os.environ['SQLALCHEMY_DATABASE_URI'] = os.environ.get('TEST_DATABASE_URL', 'sqlite://')
 
 # Add the app directory to sys.path so imports work
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'app'))
@@ -39,7 +41,6 @@ def app(tmp_path_factory):
         {
             'TESTING': True,
             'WTF_CSRF_ENABLED': False,
-            'SQLALCHEMY_DATABASE_URI': 'sqlite://',
             'UPLOAD_FOLDER': str(tmp_path_factory.mktemp('uploads')),
         }
     )
@@ -49,6 +50,11 @@ def app(tmp_path_factory):
 
     limiter.enabled = False
     with _app.app_context():
+        if _db.engine.dialect.name == 'mysql':
+            # In production every request and job has its own session. Here test requests share the
+            # test's session, and a nested app context (a job, a setup step) commits on another
+            # connection; under REPEATABLE READ the test's open snapshot would never see that.
+            _db.engine.update_execution_options(isolation_level='READ COMMITTED')
         _db.create_all()
     # Simulate MariaDB/PyMySQL: coerce all Numeric columns to float on load
     event.listen(_db.Model, 'load', _coerce_numeric_to_float, propagate=True)
