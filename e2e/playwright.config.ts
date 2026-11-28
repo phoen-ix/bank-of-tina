@@ -11,6 +11,8 @@ import { defineConfig, devices } from '@playwright/test'
  *   setup  - puts those settings into the state every other test expects
  *   app    - everything that only touches its own users/transactions, in parallel
  *   global - the specs that change global settings, one at a time, after `app`
+ *   usecases - the hand-overs from one person to the next (COVERAGE.c.md), one at
+ *     a time, last; each starts from the baseline, so `tests/usecases --no-deps` runs them alone
  * Every request carries a per-test X-Forwarded-For (tests/fixtures.ts), so the
  * app's per-client rate limits never couple two tests. */
 
@@ -42,7 +44,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'setup', testMatch: /setup\.ts$/ },
-    { name: 'app', testIgnore: [/global\//, /setup\.ts$/], dependencies: ['setup'] },
+    { name: 'app', testIgnore: [/global\//, /usecases\//, /setup\.ts$/], dependencies: ['setup'] },
     { name: 'global', testMatch: /global\/.*\.spec\.ts$/, dependencies: ['app'], fullyParallel: false, workers: 1 },
+    { name: 'usecases', testMatch: /usecases\/.*\.spec\.ts$/, dependencies: ['global'], fullyParallel: false, workers: 1 },
   ],
 })
