@@ -1,4 +1,4 @@
-import { App, expect, expectToast, GENERAL, test, uid } from '../fixtures'
+import { App, expect, expectToast, GENERAL, SMTP, test, uid } from '../fixtures'
 import type { APIRequestContext, Page } from '@playwright/test'
 
 /* Settings → Email: credentials, Send Now against the stack's Mailpit (its API
@@ -6,13 +6,6 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * Global settings: serial project, baseline restored after each test. */
 
 const MAILPIT = process.env.MAILPIT_URL ?? ''
-const SMTP = {
-  smtp_server: 'mailpit', smtp_port: '1025', smtp_security: 'none', smtp_username: 'e2e',
-  smtp_password: 'e2e-smtp-not-a-secret', from_email: 'bank@e2e.example', from_name: 'Bank of Tina',
-  // The weekly email's unsubscribe link points here.
-  smtp_ehlo_name: '', app_url: process.env.E2E_BASE_URL ?? 'http://localhost:24100',
-  email_enabled: '1', email_debug: '', admin_summary_email: '',
-}
 
 interface Mail { ID: string; Subject: string; To: Array<{ Address: string }> }
 

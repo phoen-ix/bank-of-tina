@@ -23,6 +23,14 @@ export const GENERAL = {
   site_admin_id: '', decimal_separator: '.', currency_symbol: '€',
 }
 
+/** The stack's Mailpit as the mail server (scripts/e2e.sh); the weekly email's unsubscribe link points at the app. */
+export const SMTP = {
+  smtp_server: 'mailpit', smtp_port: '1025', smtp_security: 'none', smtp_username: 'e2e',
+  smtp_password: 'e2e-smtp-not-a-secret', from_email: 'bank@e2e.example', from_name: 'Bank of Tina',
+  smtp_ehlo_name: '', app_url: process.env.E2E_BASE_URL ?? 'http://localhost:24100',
+  email_enabled: '1', email_debug: '', admin_summary_email: '',
+}
+
 export interface User { id: number; name: string; email: string }
 type Item = [name: string, price: string, debtor: User]
 
@@ -124,10 +132,18 @@ export function acceptNextDialog(page: Page): Promise<string> {
 }
 
 const byte = () => Math.floor(Math.random() * 250) + 1
+/** A client address of its own (X-Forwarded-For): its own rate-limit budget. */
+export const clientIp = (): string => `10.${byte()}.${byte()}.${byte()}`
 
-export const test = base.extend<{ ip: string; app: App; guard: { allow(re: RegExp): void } }>({
+export interface Guard {
+  allow(re: RegExp): void
+  /** Watch another page (another person's browser) the same way. */
+  watch(page: Page): void
+}
+
+export const test = base.extend<{ ip: string; app: App; guard: Guard }>({
   ip: async ({}, use) => {
-    await use(`10.${byte()}.${byte()}.${byte()}`)
+    await use(clientIp())
   },
   extraHTTPHeaders: async ({ ip }, use) => {
     await use({ 'X-Forwarded-For': ip })
@@ -139,39 +155,42 @@ export const test = base.extend<{ ip: string; app: App; guard: { allow(re: RegEx
     async ({ page }, use) => {
       const problems: string[] = []
       const allowed: RegExp[] = []
-      page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
-      page.on('console', (m) => {
-        if (m.type() === 'error') problems.push(`console: ${m.text()}`)
-      })
-      page.on('response', (r) => {
-        if (r.status() >= 500) problems.push(`HTTP ${r.status()} ${r.url()}`)
-      })
-      // When a Docker network comes or goes on the host, Chromium aborts every
-      // request in flight with ERR_NETWORK_CHANGED (seen on the fleet VM: the
-      // charts script went missing). A page.goto that met it loads the page
-      // again (at most 3 times) and forgets the page and console errors of the
-      // broken load - not a 5xx, which the server answered whatever the network did.
-      const goto = page.goto.bind(page)
-      page.goto = async (url, options) => {
-        for (let attempt = 1; ; attempt++) {
-          const mark = problems.length
-          let changed = false
-          const onFail = (r: { failure(): { errorText: string } | null }) => {
-            if (r.failure()?.errorText === 'net::ERR_NETWORK_CHANGED') changed = true
+      const watch = (page: Page) => {
+        page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
+        page.on('console', (m) => {
+          if (m.type() === 'error') problems.push(`console: ${m.text()}`)
+        })
+        page.on('response', (r) => {
+          if (r.status() >= 500) problems.push(`HTTP ${r.status()} ${r.url()}`)
+        })
+        // When a Docker network comes or goes on the host, Chromium aborts every
+        // request in flight with ERR_NETWORK_CHANGED (seen on the fleet VM: the
+        // charts script went missing). A page.goto that met it loads the page
+        // again (at most 3 times) and forgets the page and console errors of the
+        // broken load - not a 5xx, which the server answered whatever the network did.
+        const goto = page.goto.bind(page)
+        page.goto = async (url, options) => {
+          for (let attempt = 1; ; attempt++) {
+            const mark = problems.length
+            let changed = false
+            const onFail = (r: { failure(): { errorText: string } | null }) => {
+              if (r.failure()?.errorText === 'net::ERR_NETWORK_CHANGED') changed = true
+            }
+            page.on('requestfailed', onFail)
+            try {
+              const res = await goto(url, options)
+              if (!changed || attempt === 3) return res
+            } catch (e) {
+              if (!String(e).includes('ERR_NETWORK_CHANGED') || attempt === 3) throw e
+            } finally {
+              page.off('requestfailed', onFail)
+            }
+            problems.splice(mark, Infinity, ...problems.slice(mark).filter((p) => p.startsWith('HTTP ')))
           }
-          page.on('requestfailed', onFail)
-          try {
-            const res = await goto(url, options)
-            if (!changed || attempt === 3) return res
-          } catch (e) {
-            if (!String(e).includes('ERR_NETWORK_CHANGED') || attempt === 3) throw e
-          } finally {
-            page.off('requestfailed', onFail)
-          }
-          problems.splice(mark, Infinity, ...problems.slice(mark).filter((p) => p.startsWith('HTTP ')))
         }
       }
-      await use({ allow: (re) => void allowed.push(re) })
+      watch(page)
+      await use({ allow: (re) => void allowed.push(re), watch })
       expect(problems.filter((p) => !allowed.some((re) => re.test(p)))).toEqual([])
     },
     { auto: true },
