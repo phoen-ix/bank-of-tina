@@ -293,6 +293,7 @@ Die Tests decken Hilfsfunktionen, Modelle, Routen, Einstellungen, Diagramme, Hea
 Die Playwright-Suite in `e2e/tests/` bedient jede Seite und jede Funktion im Browser (Inventar: [`e2e/COVERAGE.md`](e2e/COVERAGE.md)).
 - `scripts/e2e.sh` baut das Produktions-Image und startet App, MariaDB und Mailpit als Wegwerf-Stack unter dem Projektnamen `bank-of-tina_e2e` (nie auf `./mariadb-data`).
 - Danach räumt das Skript alles weg.
+- `e2e/tests/usecases/` folgt jeder Übergabe von einer Person zur nächsten (die Mail eines Mitglieds nach einer Ausgabe, was der Betreiber einstellt, ein mitgenommenes Backup) bis auf deren Bildschirm ([`e2e/COVERAGE.c.md`](e2e/COVERAGE.c.md)); allein: `scripts/e2e.sh tests/usecases --no-deps`.
 
 ```bash
 cd e2e && npm ci && npx playwright install chromium && cd ..
@@ -577,6 +578,7 @@ The tests cover helpers, models, routes, settings, analytics, health check, emai
 The Playwright suite in `e2e/tests/` drives every page and feature in a browser (inventory: [`e2e/COVERAGE.md`](e2e/COVERAGE.md)).
 - `scripts/e2e.sh` builds the production image and starts the app, MariaDB and Mailpit as a throwaway stack under the project name `bank-of-tina_e2e` (never on `./mariadb-data`).
 - Afterwards it removes it all.
+- `e2e/tests/usecases/` follows every hand-over from one person to the next (a member's mail after an expense, what the operator sets, a backup taken home) to that person's screen ([`e2e/COVERAGE.c.md`](e2e/COVERAGE.c.md)); alone: `scripts/e2e.sh tests/usecases --no-deps`.
 
 ```bash
 cd e2e && npm ci && npx playwright install chromium && cd ..

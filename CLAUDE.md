@@ -102,7 +102,7 @@ On the fleet VM, Docker runs go through the fleet's `slot` gate (`slot heavy ban
   goes via `MYSQL_PWD`, never the command line; restores run `mariadb --sandbox`; tar extraction uses
   `filter='data'` and only `dump.sql` + `receipts/`.
 
-**E2E suite** (`e2e/tests`, Playwright projects `setup` → `app` → `global`)
+**E2E suite** (`e2e/tests`, Playwright projects `setup` → `app` → `global` → `usecases`)
 - No login, but global settings: specs that change language, timezone, separators, site admin, SMTP,
   templates, icons, auto-collect or backups (restore replaces the whole DB) live in `e2e/tests/global/`
   (one at a time, after `app`) and put the baseline back (`GENERAL` in `fixtures.ts`). Everything else
@@ -111,6 +111,10 @@ On the fleet VM, Docker runs go through the fleet's `slot` gate (`slot heavy ban
   per-client rate limits (10 users/min, 30 transactions/min) never couple two tests.
 - Mail goes to Mailpit (compose profile `mail`, host `mailpit:1025`, API on `PORT_BASE+5`); a page
   error, console error or 5xx fails any test (`guard` fixture; `guard.allow()` for expected ones).
+- `tests/usecases/` (COVERAGE.c.md) follows each hand-over to the next person: everyone in their own
+  browser (`person()`, own client address), mail read at the address (`openMail`), the spec posts
+  nothing (`given` in its `lib.ts` does); each starts from and restores the baseline, so
+  `scripts/e2e.sh tests/usecases --no-deps` runs them alone. The hygiene scan pins it.
 - New UI text: update COVERAGE.md and add the row's test (`tests/test_lists_agree.py` checks its route rows
   and counts). `repeat.spec.ts` does each action twice in a row.
 - A step a person would not take (sleep, force, synthetic event, retry loop, click-then-leave) is a product
@@ -204,4 +208,4 @@ empties all tables, removes scheduler jobs and sets `language='en'` (tests see E
 - `docs/history.md` - why things are the way they are (refactors, past bugs).
 - `docs/screenshots/README.md` - screenshot gallery (doubles as the screen manual).
 - `e2e/docs/` - the docs tour; `scripts/docs-screenshots.sh` - its single entry point.
-- `e2e/tests/` + `e2e/COVERAGE.md` - the e2e suite and its inventory; `scripts/e2e.sh` - its entry point.
+- `e2e/tests/` + `e2e/COVERAGE.md` (+ `COVERAGE.c.md`, the hand-overs) - the e2e suite and its inventory; `scripts/e2e.sh` - its entry point.

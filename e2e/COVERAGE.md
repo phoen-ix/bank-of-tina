@@ -14,10 +14,12 @@ Register, verify, login, logout, password reset and 2FA do not exist. The cross-
 that do exist are the language switch, the theme colours, the PWA/offline mode and the
 per-client rate limit.
 
-**Items: 150 · ✅ 148 · ❌ 2** (both (c), covered by pytest). `tests/test_lists_agree.py` checks the route rows
+**Items: 150 · ✅ 149 · ❌ 1** ((c), covered by pytest). `tests/test_lists_agree.py` checks the route rows
 against `app.url_map` and these counts against the rows.
-Tests: `npx playwright test --list` (115 tests in 16 files, including the setup step). File names below are relative to
-`e2e/tests/`. "sweep" = `sweep.spec.ts › visitor (no login) › …`.
+Tests: `npx playwright test --list` (122 tests in 19 files, including the setup step). File names below are relative to
+`e2e/tests/`. "sweep" = `sweep.spec.ts › visitor (no login) › …`. The hand-overs from one person to
+the next (a member's mail after an expense, the operator's settings, a backup taken home) are
+`COVERAGE.c.md`, `tests/usecases/`.
 
 ## 1. Routes (`flask routes`) × visitor
 
@@ -144,7 +146,7 @@ Tests: `npx playwright test --list` (115 tests in 16 files, including the setup 
 | 114 | Email: SMTP failure | ✅ global/email.spec.ts › a broken SMTP server: every send fails, and the failures are logged |
 | 115 | Email: sending switched off | ✅ global/email.spec.ts › sending switched off: Send Now does nothing |
 | 116 | Email: auto-schedule switch shows/hides fields, summary line | ✅ global/email.spec.ts › auto-schedule: enable, the summary line, disable |
-| 117 | Scheduled runs firing (email, auto-collect, backup + status email to the admin) | ❌ (c) the jobs run in the app's own clock; `tests/test_backup.py::test_backup_job_prunes_to_keep_and_mails_admin` runs the backup job (retention pruning, status mail to the admin), `tests/test_email_sending.py::test_backup_status_mail_failure_is_logged` its mail failure, `tests/test_validation.py::test_timezone_change_reschedules_backup_job` / `test_broken_schedule_settings_do_not_block_startup` the scheduling; the e2e suite drives the same code through Send Now / Run Now / Create Backup Now |
+| 117 | Scheduled runs firing (email, auto-collect, backup + status email to the admin) | ✅ usecases/operations.spec.ts › U7 the schedules the operator sets fire on the clock: the weekly email in the language set, auto-collect, and the backup with its mail to the site admin |
 | 118 | Common: global autocomplete switch | ✅ global/autocollect.spec.ts › switching autocomplete off empties every suggestion list |
 | 119 | Common: item names add (no duplicates) / remove confirm | ✅ common.spec.ts › item names: add, no duplicates, autocomplete, remove; over-long values are clipped to what the database holds, not a server error |
 | 120 | Common: descriptions add / remove confirm | ✅ common.spec.ts › descriptions: add and remove |
