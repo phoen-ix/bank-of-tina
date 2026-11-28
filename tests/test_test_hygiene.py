@@ -6,6 +6,15 @@ between two picks, a synthetic focus event before every keystroke. So this
 scans EVERY Playwright file (suite, docs tour, configs) and EVERY pytest file
 - a glob, not a list - for the shapes those took. A use that stays is in an
 allowlist with its count and its reason; a use that goes must leave the list.
+
+The use cases (`e2e/tests/usecases/`) carry a rule of their own. They exist
+because the other specs set a chain up with form POSTs (`app.post`) and read
+its outcome from the page HTML (`app.balance`) or the API, so what one person
+did was rarely what the next one saw: the mail a member gets after an expense,
+a deactivation or an email change was never read (2026-11-22). A use-case spec
+reaches the app only through somebody's browser and the mail at their address;
+the background facts it is not about come from `given` in its `lib.ts`, the one
+file that posts.
 """
 
 from __future__ import annotations
@@ -39,6 +48,22 @@ E2E_RULES: dict[str, re.Pattern[str]] = {
     # A click on a heading only moves the focus away (a blur by other means).
     'click-heading': re.compile(r"""(?:locator\(\s*['"]h[1-6]\b|getByRole\(\s*['"]heading['"])[^\n]*\.click\("""),
 }
+USECASE_SPECS = sorted((ROOT / 'e2e' / 'tests' / 'usecases').glob('*.spec.ts'))
+USECASE_RULES: dict[str, re.Pattern[str]] = {
+    # The suite's helpers that post forms, read page HTML or the mailbox past the
+    # browser, or run in the containers (fixtures.ts, global/*.spec.ts, docs/seed.ts).
+    'api-call': re.compile(
+        r'(?<![.\w])(?:fetch|toast|mails|seedDemo|execFileSync|execSync|spawnSync)\(|(?<![.\w])app\.\w|\bnew App\('
+    ),
+    # page.request / playwright.request, or the `request` fixture itself.
+    'request-context': re.compile(r'\.request\b|\{[^{}]*\brequest\b[^{}]*\}\s*\)\s*=>'),
+    # A browser whose state was not made by the person's own steps.
+    'stored-session': re.compile(r'\baddCookies\(|\bstorageState\b'),
+    'other-import': re.compile(r'\bimport\(|\brequire\('),
+}
+# A use case is written against its own helpers and nothing else.
+USECASE_IMPORTS = {'./lib', '@playwright/test'}
+_IMPORT_FROM = re.compile(r'^import\b[^;]*?\bfrom\s+[\'"]([^\'"]+)[\'"]', re.M)
 UNIT_RULES: dict[str, re.Pattern[str]] = {
     'sleep': re.compile(r'\b(?:time\.)?sleep\('),
 }
@@ -87,6 +112,11 @@ def _e2e_findings(src: str) -> dict[str, int]:
     retried += [_balanced(src, src.index('{', m.end())) for m in _TO_PASS.finditer(src)]
     found['retry-action'] = sum(bool(_ACTION.search(body)) for body in retried)
     found['script-sets-state'] = sum(bool(_SETS_STATE.search(body)) for body in _bodies(src, _PAGE_SCRIPT))
+    return {k: v for k, v in found.items() if v}
+
+
+def _usecase_findings(src: str) -> dict[str, int]:
+    found = {name: len(rule.findall(src)) for name, rule in USECASE_RULES.items()}
     return {k: v for k, v in found.items() if v}
 
 
@@ -149,6 +179,14 @@ def test_no_pytest_file_sleeps():
     assert found == {k: n for k, (n, _why) in UNIT_ALLOWED.items()}
 
 
+def test_a_use_case_reaches_the_app_only_through_a_browser():
+    assert len(USECASE_SPECS) >= 3, f'found only {len(USECASE_SPECS)} use-case specs - is the glob still right?'
+    assert _scan(USECASE_SPECS, _usecase_findings) == {}
+    for p in USECASE_SPECS:
+        imported = set(_IMPORT_FROM.findall(p.read_text()))
+        assert imported and imported <= USECASE_IMPORTS, (p.name, imported)
+
+
 def test_every_allowlisted_use_has_a_reason():
     for allowed in (E2E_ALLOWED, UNIT_ALLOWED):
         for key, (n, why) in allowed.items():
@@ -197,6 +235,40 @@ def test_the_scan_catches_what_it_is_for():
     assert _e2e_findings("await input.dispatchEvent(new FocusEvent('focus'))") == {'dispatch': 1, 'synthetic-event': 1}
     assert _e2e_findings("await page.waitForTimeout(300)\ntest.setTimeout(180_000)") == {'wait': 1}
     assert _unit_findings('time.sleep(0.5)') == {'sleep': 1}
+
+    # What the use cases replaced, verbatim: the setting posted, the outcome
+    # read from the page HTML or the API, the mailbox and the one-click POST
+    # read past the browser, the downloaded file fetched by the test.
+    posted = "await app.post('/settings/general', { ...GENERAL, site_admin_id: String(admin.id) })"
+    assert _usecase_findings(posted) == {'api-call': 1}
+    assert _usecase_findings("expect(await app.balance(u)).toBe('€15.00')") == {'api-call': 1}
+    one_click = "const res = await app.api.post(await link(b.email), { form: { 'List-Unsubscribe': 'One-Click' } })"
+    assert _usecase_findings(one_click) == {'api-call': 1}
+    assert _usecase_findings('const [mail] = await mails(request, a.email)') == {'api-call': 1}
+    fetched = 'const archive = await (await page.request.get(`/backups/download/${file}`)).body()'
+    assert _usecase_findings(fetched) == {'request-context': 1}
+    from_api = "const items = (await (await page.request.get('/api/common-items')).json()).map((i) => i.name)"
+    assert _usecase_findings(from_api) == {'request-context': 1}
+    fixture = "test('Send Now: every opted-in user gets their balance', async ({ page, app, request }) => {"
+    assert _usecase_findings(fixture) == {'request-context': 1}
+    before_all = "await new App(api).post('/settings/email', SMTP)"
+    assert _usecase_findings(before_all) == {'api-call': 1}
+    assert _usecase_findings("execFileSync('docker', ['exec', web, 'sh', '-c', 'ls'])") == {'api-call': 1}
+    stored = "await context.addCookies(cookies)\ntest.use({ storageState: 'state.json' })"
+    assert _usecase_findings(stored) == {'stored-session': 2}
+    assert _usecase_findings("const { App } = await import('../fixtures')") == {'other-import': 1}
+    # ... and what a use case is made of.
+    browser_only = """
+  const [buyer, debtor] = [await given.member(), await given.member()]
+  const theirs = await person()
+  await sendNow(page)
+  await openMail(theirs, debtor.email, /Weekly Balance Update/)
+  expect(await inbox(debtor.email)).toHaveLength(2)
+  await theirs.getByRole('link', { name: 'Unsubscribe from these emails' }).click()
+"""
+    assert _usecase_findings(browser_only) == {}
+    two_imports = "import type { Page } from '@playwright/test'\n\nimport {\n  expect,\n  test,\n} from './lib'\n"
+    assert _IMPORT_FROM.findall(two_imports) == ['@playwright/test', './lib']
 
     # What is not a workaround.
     waited = (
