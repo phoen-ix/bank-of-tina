@@ -15,7 +15,7 @@ Jede Seite mit einem Satz dazu: [Screenshot-Galerie](docs/screenshots/README.md)
 
 > **🇬🇧 [English version below](#-english) / 🇩🇪 Deutsche Version zuerst**
 
-**Inhalt:** [Funktionen](#-funktionen) · [Schnellstart](#-schnellstart) · [Bedienungsanleitung](#-bedienungsanleitung) · [Dateistruktur](#-dateistruktur) · [Sicherheit](#-sicherheitshinweise) · [Wartung](#-wartung) · [Fehlerbehebung](#-fehlerbehebung) · [Tests](#-tests-ausführen) · [Screenshots](#-screenshots) · [Zukunftsideen](#-zukunftsideen)
+**Inhalt:** [Funktionen](#-funktionen) · [Schnellstart](#-schnellstart) · [Bedienungsanleitung](#-bedienungsanleitung) · [Dateistruktur](#-dateistruktur) · [Sicherheit](#-sicherheitshinweise) · [Wartung](#-wartung) · [Fehlerbehebung](#-fehlerbehebung) · [Tests](#-tests-ausführen) · [Screenshots](#-screenshots) · [Zukunftsideen](#-zukunftsideen) · [Lizenz](#lizenz)
 
 ---
 
@@ -327,6 +327,12 @@ oxipng -o 4 --strip safe docs/screenshots/*.png   # vor dem Commit: hält das 6-
 
 ---
 
+## Lizenz
+
+MIT - siehe [LICENSE](LICENSE).
+
+---
+
 Entwickelt mit ❤️ um Büro-Mittagessen einfacher zu machen! 🥗
 
 ---
@@ -338,7 +344,7 @@ A self-hosted web application for tracking shared expenses and balances within a
 
 <img src="docs/screenshots/dashboard.png" alt="Dashboard: user balances, recent transactions and quick actions" width="800">
 
-**Status:** ready for a trusted team. The app has no login, so run it behind an authenticating reverse proxy or on a trusted LAN only ([Quick Start](#-quick-start)).
+**Status:** ready for a trusted team. The app has no login, so run it behind an authenticating reverse proxy or on a trusted LAN only ([Quick start](#-quick-start)).
 
 - **Expenses with receipts**, deposits and withdrawals; real-time balances
 - **Weekly balance emails** per user and an admin summary
@@ -347,7 +353,7 @@ A self-hosted web application for tracking shared expenses and balances within a
 
 Every screen with a sentence each: [screenshot gallery](docs/screenshots/README.md). Step by step: [Usage Guide](docs/manual.md).
 
-**Contents:** [Features](#-features) · [Quick Start](#-quick-start) · [Usage Guide](#-usage-guide) · [Security](#-security-notes) · [Maintenance](#-maintenance) · [Troubleshooting](#-troubleshooting) · [Tests](#-running-tests) · [Screenshots](#-screenshots-1) · [Future Ideas](#-future-ideas)
+**Contents:** [Features](#-features) · [Quick start](#-quick-start) · [Usage Guide](#-usage-guide) · [Security](#-security-notes) · [Maintenance](#-maintenance) · [Troubleshooting](#-troubleshooting) · [Tests](#-running-tests) · [Screenshots](#-screenshots-1) · [Future Ideas](#-future-ideas) · [License](#license)
 
 ---
 
@@ -483,7 +489,7 @@ Six tabs: **General**, **Email**, **Common**, **Backup**, **Templates**, and **U
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Quick start
 
 Prerequisite: Docker and Docker Compose (plugin `docker compose` or standalone `docker-compose`).
 
@@ -523,7 +529,7 @@ The common tasks step by step with screenshots, from "Adding Users" to "Switchin
 
 ## 🔒 Security Notes
 
-- **No login**: anyone who can reach port 5000 can see and change everything, including downloading backups (they contain `SECRET_KEY` and the database passwords) or restoring one. That's why the port is published on `127.0.0.1` by default; see [Quick Start](#access-from-other-machines).
+- **No login**: anyone who can reach port 5000 can see and change everything, including downloading backups (they contain `SECRET_KEY` and the database passwords) or restoring one. That's why the port is published on `127.0.0.1` by default; see [Quick start](#access-from-other-machines).
 - **Content Security Policy**: every HTML response includes a nonce-based CSP header:
   - `script-src 'self' 'nonce-…'`; `style-src 'self' 'unsafe-inline'`; `frame-ancestors 'none'`; `object-src 'none'`
   - all event handlers use `addEventListener` / event delegation, so scripts need no `'unsafe-inline'`
@@ -609,6 +615,12 @@ oxipng -o 4 --strip safe docs/screenshots/*.png   # before committing: keeps the
 - [ ] Exchange-rate-aware multi-currency support (currency symbol is already configurable)
 - [ ] OCR for automatic receipt parsing
 - [ ] Saved/pinned searches
+
+---
+
+## License
+
+MIT - see [LICENSE](LICENSE).
 
 ---
 
