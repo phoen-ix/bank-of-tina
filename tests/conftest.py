@@ -2,14 +2,14 @@ import os
 import sys
 
 # Must set env vars BEFORE importing app
-os.environ['FLASK_TESTING'] = '1'
-os.environ['SECRET_KEY'] = 'test-key-not-for-production'
+os.environ["FLASK_TESTING"] = "1"
+os.environ["SECRET_KEY"] = "test-key-not-for-production"
 # SQLite in memory unless TEST_DATABASE_URL names a throwaway database (CI's MariaDB job): the
 # suite empties every table. A test-only name, so an app's own DB URL in the shell is never used.
-os.environ['SQLALCHEMY_DATABASE_URI'] = os.environ.get('TEST_DATABASE_URL', 'sqlite://')
+os.environ["SQLALCHEMY_DATABASE_URI"] = os.environ.get("TEST_DATABASE_URL", "sqlite://")
 
 # Add the app directory to sys.path so imports work
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'app'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "app"))
 
 import pytest
 from sqlalchemy import Numeric, event
@@ -34,14 +34,14 @@ def _coerce_numeric_to_float(target, _context):
                 setattr(target, col.key, float(val))
 
 
-@pytest.fixture(scope='session')
+@pytest.fixture(scope="session")
 def app(tmp_path_factory):
     """Create application for testing."""
     _app.config.update(
         {
-            'TESTING': True,
-            'WTF_CSRF_ENABLED': False,
-            'UPLOAD_FOLDER': str(tmp_path_factory.mktemp('uploads')),
+            "TESTING": True,
+            "WTF_CSRF_ENABLED": False,
+            "UPLOAD_FOLDER": str(tmp_path_factory.mktemp("uploads")),
         }
     )
     # Flask-Limiter reads RATELIMIT_ENABLED in init_app(), which already ran at
@@ -50,14 +50,14 @@ def app(tmp_path_factory):
 
     limiter.enabled = False
     with _app.app_context():
-        if _db.engine.dialect.name == 'mysql':
+        if _db.engine.dialect.name == "mysql":
             # In production every request and job has its own session. Here test requests share the
             # test's session, and a nested app context (a job, a setup step) commits on another
             # connection; under REPEATABLE READ the test's open snapshot would never see that.
-            _db.engine.update_execution_options(isolation_level='READ COMMITTED')
+            _db.engine.update_execution_options(isolation_level="READ COMMITTED")
         _db.create_all()
     # Simulate MariaDB/PyMySQL: coerce all Numeric columns to float on load
-    event.listen(_db.Model, 'load', _coerce_numeric_to_float, propagate=True)
+    event.listen(_db.Model, "load", _coerce_numeric_to_float, propagate=True)
     yield _app
 
 
@@ -69,7 +69,7 @@ def clean_db(app):
 
     with app.app_context():
         _db.create_all()
-        set_setting('language', 'en')
+        set_setting("language", "en")
         yield
         _db.session.rollback()
         for table in reversed(_db.metadata.sorted_tables):
@@ -97,13 +97,13 @@ def make_user(app):
     _counter = [0]
 
     def _make(
-        name=None, email=None, balance=Decimal('0'), is_active=True, email_opt_in=True, email_transactions='last3'
+        name=None, email=None, balance=Decimal("0"), is_active=True, email_opt_in=True, email_transactions="last3"
     ):
         _counter[0] += 1
         if name is None:
-            name = f'User{_counter[0]}'
+            name = f"User{_counter[0]}"
         if email is None:
-            email = f'user{_counter[0]}@example.com'
+            email = f"user{_counter[0]}@example.com"
         user = User(
             name=name,
             email=email,
@@ -125,11 +125,11 @@ def backup_dir(tmp_path, monkeypatch, app):
     import backup_service
     import routes.settings as settings_routes
 
-    backups = tmp_path / 'backups'
-    uploads = tmp_path / 'uploads'
+    backups = tmp_path / "backups"
+    uploads = tmp_path / "uploads"
     backups.mkdir()
     uploads.mkdir()
-    monkeypatch.setattr(backup_service, 'BACKUP_DIR', str(backups))
-    monkeypatch.setattr(settings_routes, 'BACKUP_DIR', str(backups))
-    monkeypatch.setitem(app.config, 'UPLOAD_FOLDER', str(uploads))
+    monkeypatch.setattr(backup_service, "BACKUP_DIR", str(backups))
+    monkeypatch.setattr(settings_routes, "BACKUP_DIR", str(backups))
+    monkeypatch.setitem(app.config, "UPLOAD_FOLDER", str(uploads))
     return backups

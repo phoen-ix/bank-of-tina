@@ -11,41 +11,41 @@ from extensions import db
 from helpers import local_day_start_utc, local_days_utc, now_local, to_local
 from models import ExpenseItem, Transaction, User
 
-analytics_bp = Blueprint('analytics_bp', __name__)
+analytics_bp = Blueprint("analytics_bp", __name__)
 
 
-@analytics_bp.route('/analytics')
+@analytics_bp.route("/analytics")
 def analytics() -> str:
     users = db.session.execute(db.select(User).filter_by(is_active=True).order_by(User.name)).scalars().all()
     today = now_local().date()
-    def_from = (today - timedelta(days=90)).strftime('%Y-%m-%d')
-    def_to = today.strftime('%Y-%m-%d')
+    def_from = (today - timedelta(days=90)).strftime("%Y-%m-%d")
+    def_to = today.strftime("%Y-%m-%d")
     first = db.session.execute(db.select(db.func.min(Transaction.date))).scalar()
-    all_from = to_local(first).strftime('%Y-%m-%d') if first else def_to
-    return render_template('analytics.html', users=users, default_from=def_from, default_to=def_to, all_from=all_from)
+    all_from = to_local(first).strftime("%Y-%m-%d") if first else def_to
+    return render_template("analytics.html", users=users, default_from=def_from, default_to=def_to, all_from=all_from)
 
 
-@analytics_bp.route('/analytics/data')
+@analytics_bp.route("/analytics/data")
 def analytics_data() -> Response:
     today = now_local().date()
 
-    date_from_str = request.args.get('date_from', (today - timedelta(days=90)).strftime('%Y-%m-%d'))
-    date_to_str = request.args.get('date_to', today.strftime('%Y-%m-%d'))
-    users_param = request.args.get('users', '')
+    date_from_str = request.args.get("date_from", (today - timedelta(days=90)).strftime("%Y-%m-%d"))
+    date_to_str = request.args.get("date_to", today.strftime("%Y-%m-%d"))
+    users_param = request.args.get("users", "")
 
     # Requested dates are local calendar days; stored transaction dates are UTC.
     try:
-        day_from = datetime.strptime(date_from_str, '%Y-%m-%d').date()
+        day_from = datetime.strptime(date_from_str, "%Y-%m-%d").date()
     except ValueError:
         day_from = today - timedelta(days=90)
     try:
-        day_to = datetime.strptime(date_to_str, '%Y-%m-%d').date()
+        day_to = datetime.strptime(date_to_str, "%Y-%m-%d").date()
     except ValueError:
         day_to = today
     range_start, range_end = local_days_utc(day_from, day_to)
 
     if users_param:
-        uid_list = [int(x) for x in users_param.split(',') if x.strip().isdigit()]
+        uid_list = [int(x) for x in users_param.split(",") if x.strip().isdigit()]
         users = db.session.execute(db.select(User).where(User.id.in_(uid_list)).order_by(User.name)).scalars().all()
     else:
         users = db.session.execute(db.select(User).filter_by(is_active=True).order_by(User.name)).scalars().all()
@@ -62,7 +62,7 @@ def analytics_data() -> Response:
 
     delta_days = (day_to - day_from).days
 
-    balances = [{'name': u.name, 'balance': round(Decimal(str(u.balance)), 4)} for u in users]
+    balances = [{"name": u.name, "balance": round(Decimal(str(u.balance)), 4)} for u in users]
 
     sample_dates: list[date] = []
     if delta_days <= 90:
@@ -82,7 +82,7 @@ def analytics_data() -> Response:
     if not sample_dates or sample_dates[-1] < day_to:
         sample_dates.append(day_to)
 
-    history_labels = [d.strftime('%Y-%m-%d') for d in sample_dates]
+    history_labels = [d.strftime("%Y-%m-%d") for d in sample_dates]
     history_datasets: dict[str, list[float]] = {}
 
     # Only transactions after the first sample day change a sampled balance (see the loop below).
@@ -116,32 +116,32 @@ def analytics_data() -> Response:
 
         history_datasets[user.name] = series
 
-    vol: dict[str, dict[str, int | Decimal]] = defaultdict(lambda: {'count': 0, 'amount': Decimal('0')})
+    vol: dict[str, dict[str, int | Decimal]] = defaultdict(lambda: {"count": 0, "amount": Decimal("0")})
     for tx in transactions:
         local_day = to_local(tx.date).date()
         if delta_days <= 90:
-            key = (local_day - timedelta(days=local_day.weekday())).strftime('%Y-%m-%d')
+            key = (local_day - timedelta(days=local_day.weekday())).strftime("%Y-%m-%d")
         else:
-            key = local_day.strftime('%Y-%m')
-        vol[key]['count'] += 1
-        vol[key]['amount'] += Decimal(str(tx.amount))
+            key = local_day.strftime("%Y-%m")
+        vol[key]["count"] += 1
+        vol[key]["amount"] += Decimal(str(tx.amount))
 
     sorted_vol_keys = sorted(vol.keys())
     if delta_days <= 90:
         # German day numbers take a period: "12. Juni".
-        week_fmt = 'd. MMM' if get_locale().language == 'de' else 'd MMM'
-        vol_labels = [format_date(datetime.strptime(k, '%Y-%m-%d'), week_fmt) for k in sorted_vol_keys]
+        week_fmt = "d. MMM" if get_locale().language == "de" else "d MMM"
+        vol_labels = [format_date(datetime.strptime(k, "%Y-%m-%d"), week_fmt) for k in sorted_vol_keys]
     else:
-        vol_labels = [format_date(datetime.strptime(k + '-01', '%Y-%m-%d'), 'MMM yyyy') for k in sorted_vol_keys]
+        vol_labels = [format_date(datetime.strptime(k + "-01", "%Y-%m-%d"), "MMM yyyy") for k in sorted_vol_keys]
 
     transaction_volume = {
-        'labels': vol_labels,
-        'counts': [vol[k]['count'] for k in sorted_vol_keys],
-        'amounts': [round(vol[k]['amount'], 4) for k in sorted_vol_keys],
+        "labels": vol_labels,
+        "counts": [vol[k]["count"] for k in sorted_vol_keys],
+        "amounts": [round(vol[k]["amount"], 4) for k in sorted_vol_keys],
     }
 
-    expense_ids = [tx.id for tx in transactions if tx.transaction_type == 'expense']
-    item_stats: dict[str, dict[str, int | Decimal]] = defaultdict(lambda: {'count': 0, 'total': Decimal('0')})
+    expense_ids = [tx.id for tx in transactions if tx.transaction_type == "expense"]
+    item_stats: dict[str, dict[str, int | Decimal]] = defaultdict(lambda: {"count": 0, "total": Decimal("0")})
 
     if expense_ids:
         for item in (
@@ -150,27 +150,27 @@ def analytics_data() -> Response:
             .all()
         ):
             name = item.item_name.strip()
-            item_stats[name]['count'] += 1
-            item_stats[name]['total'] += Decimal(str(item.price))
+            item_stats[name]["count"] += 1
+            item_stats[name]["total"] += Decimal(str(item.price))
 
-    top_sorted = sorted(item_stats.items(), key=lambda x: x[1]['total'], reverse=True)[:15]
+    top_sorted = sorted(item_stats.items(), key=lambda x: x[1]["total"], reverse=True)[:15]
     top_items = {
-        'names': [x[0] for x in top_sorted],
-        'counts': [x[1]['count'] for x in top_sorted],
-        'totals': [round(x[1]['total'], 4) for x in top_sorted],
+        "names": [x[0] for x in top_sorted],
+        "counts": [x[1]["count"] for x in top_sorted],
+        "totals": [round(x[1]["total"], 4) for x in top_sorted],
     }
 
     return jsonify(
         {
-            'balances': balances,
-            'balance_history': {'labels': history_labels, 'datasets': history_datasets},
-            'transaction_volume': transaction_volume,
-            'top_items': top_items,
-            'meta': {
-                'date_from': date_from_str,
-                'date_to': date_to_str,
-                'transaction_count': len(transactions),
-                'user_count': len(users),
+            "balances": balances,
+            "balance_history": {"labels": history_labels, "datasets": history_datasets},
+            "transaction_volume": transaction_volume,
+            "top_items": top_items,
+            "meta": {
+                "date_from": date_from_str,
+                "date_to": date_to_str,
+                "transaction_count": len(transactions),
+                "user_count": len(users),
             },
         }
     )
