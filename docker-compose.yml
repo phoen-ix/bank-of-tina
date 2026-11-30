@@ -12,6 +12,15 @@ services:
     container_name: bank-of-tina-db
     restart: unless-stopped
     logging: *logging
+    security_opt: ["no-new-privileges:true"]
+    # The entrypoint starts as root, chowns the data directory and drops to mysql (uid 999)
+    # with gosu. That needs four capabilities; the rest of Docker's default set is gone.
+    cap_drop: [ALL]
+    cap_add:
+      - CHOWN            # chown of the data directory
+      - DAC_READ_SEARCH  # root walks a directory it does not own
+      - SETGID           # gosu: drop to mysql
+      - SETUID
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
       MYSQL_DATABASE:      ${DB_NAME:-bank_of_tina}
@@ -54,3 +63,6 @@ services:
         condition: service_healthy
     restart: unless-stopped
     logging: *logging
+    security_opt: ["no-new-privileges:true"]
+    # Runs as uid 1000 from the start (Dockerfile): no capability to add back.
+    cap_drop: [ALL]

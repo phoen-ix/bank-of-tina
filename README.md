@@ -253,7 +253,7 @@ bank-of-tina/
 - **Rücksprung nur auf die eigene Seite**: nach einer Aktion leitet die App nur auf einen Referrer desselben Hosts zurück.
 - **Sichere Suchabfragen**: SQL-Wildcards (`%`, `_`) in Benutzereingaben werden escapt, bevor ILIKE-Muster entstehen.
 - **SMTP**: Server-Zertifikate werden immer geprüft; Verbindungen verwenden ein 30-Sekunden-Timeout.
-- **Container**: läuft von Anfang an als UID 1000. Der App-Code gehört Root; der Prozess kann nur in `uploads/`, `backups/` und die Icons schreiben.
+- **Container**: läuft von Anfang an als UID 1000, ohne Capabilities und mit `no-new-privileges`. Der App-Code gehört Root; der Prozess kann nur in `uploads/`, `backups/` und die Icons schreiben.
 - **Rate-Limiting** pro Route auf schreibintensiven Endpunkten.
 - **Betrieb**:
   - einen starken, zufälligen `SECRET_KEY` in der `.env`-Datei setzen und die `.env` niemals committen (sie ist in `.gitignore`)
@@ -544,7 +544,7 @@ The common tasks step by step with screenshots, from "Adding Users" to "Switchin
 - **Redirects stay on site**: after an action the app only redirects back to a referrer on the same host.
 - **Safe search queries**: SQL wildcards (`%`, `_`) in user search input are escaped before building ILIKE patterns.
 - **SMTP**: server certificates are always verified; connections use a 30-second timeout.
-- **Container**: runs as UID 1000 from the start. The app code is owned by root, so the process can only write to `uploads/`, `backups/` and the icons.
+- **Container**: runs as UID 1000 from the start, with no capabilities and `no-new-privileges`. The app code is owned by root, so the process can only write to `uploads/`, `backups/` and the icons.
 - **Rate limiting** per route on write-heavy endpoints (user add, transaction add, send-now, backup create/restore).
 - **Operations**:
   - set a strong, random `SECRET_KEY` in your `.env` file and never commit it (it is in `.gitignore`)
