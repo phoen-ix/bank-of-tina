@@ -62,7 +62,7 @@ def test_advanced_search_params_are_what_search_reads():
 
     (listed,) = re.findall(r'var advancedParams = \[([^\]]*)\]', (TEMPLATES / 'search.html').read_text())
     advanced = set(re.findall(r"'([^']+)'", listed))
-    read = set(re.findall(r"request\.args\.get\('([^']+)'", inspect.getsource(search)))
+    read = set(re.findall(r"""request\.args\.get\(['"]([^'"]+)['"]""", inspect.getsource(search)))
     assert advanced == read - {'q', 'page'}
 
 
