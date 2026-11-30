@@ -1,10 +1,17 @@
 name: bank-of-tina
 
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "3"
+
 services:
   db:
     image: mariadb:12.3.4
     container_name: bank-of-tina-db
     restart: unless-stopped
+    logging: *logging
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
       MYSQL_DATABASE:      ${DB_NAME:-bank_of_tina}
@@ -46,3 +53,4 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
+    logging: *logging
