@@ -35,3 +35,11 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+
+# Secrets, envs, test and coverage output (fleet STANDARDS.md)
+.venv/
+.coverage
+htmlcov/
+coverage/
+test-results/
+playwright-report/
