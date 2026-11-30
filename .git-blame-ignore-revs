@@ -3,3 +3,6 @@
 
 # style: ruff format with the fleet config (double quotes)
 ef5a5aad79fd2a0d88cb8ce6d1c0222bdf9696fa
+
+# style(e2e): format with Prettier (fleet .prettierrc, width 120)
+c4b36757c5c0fe463910dc1d01535d7cd1fc83cc
