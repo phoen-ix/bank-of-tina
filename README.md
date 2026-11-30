@@ -300,6 +300,7 @@ Die Playwright-Suite in `e2e/tests/` bedient jede Seite und jede Funktion im Bro
 cd e2e && npm ci && npx playwright install chromium && cd ..
 scripts/e2e.sh                         # PORT_BASE=24100 ist der Standard, Mailpit auf PORT_BASE+5
 scripts/e2e.sh tests/search.spec.ts    # weitere Argumente gehen an `playwright test`
+(cd e2e && npm run typecheck && npm run lint && npm run format:check)   # die Specs selbst prüfen
 ```
 
 ---
@@ -594,6 +595,7 @@ The Playwright suite in `e2e/tests/` drives every page and feature in a browser 
 cd e2e && npm ci && npx playwright install chromium && cd ..
 scripts/e2e.sh                         # PORT_BASE=24100 is the default, Mailpit on PORT_BASE+5
 scripts/e2e.sh tests/search.spec.ts    # extra arguments go to `playwright test`
+(cd e2e && npm run typecheck && npm run lint && npm run format:check)   # check the specs themselves
 ```
 
 ---

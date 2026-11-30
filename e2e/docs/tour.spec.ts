@@ -82,7 +82,9 @@ async function shoot(page: Page, name: string, opts: { fullPage?: boolean; clipA
   });
   await expect(page.locator('.toast')).toHaveCount(0);
   await expect(page.locator('.skeleton-placeholder:visible')).toHaveCount(0);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
   await page.mouse.move(0, 0);
   const width = page.viewportSize()!.width;
   let clip: { x: number; y: number; width: number; height: number } | undefined;
@@ -137,7 +139,7 @@ test('add transaction: expense', async ({ page }) => {
   await form.locator('#description').fill('Pizzeria Da Mario');
   const rows = form.locator('.expense-item');
   await expect(rows).toHaveCount(3);
-  const items: Array<[string, string, keyof typeof PEOPLE]> = [
+  const items: [string, string, keyof typeof PEOPLE][] = [
     ['Pizza Margherita', '9.50', 'lukas'],
     ['Pizza Diavola', '11.00', 'sophie'],
     ['Tiramisu', '5.50', 'tina'],

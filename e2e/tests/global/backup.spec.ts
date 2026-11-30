@@ -179,7 +179,7 @@ test('twice: two backups in a row, then a refused upload and a good one', async 
 
   const download = page.waitForEvent('download');
   await row(page, second).getByRole('link', { name: 'Download' }).click();
-  const archive = (await (await download).path())!;
+  const archive = await (await download).path();
   const bar = page.locator('#uploadProgressBar');
   await page
     .locator('#backupFileInput')

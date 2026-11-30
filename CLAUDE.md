@@ -121,7 +121,8 @@ On the fleet VM, Docker runs go through the fleet's `slot` gate (`slot heavy ban
   and counts). `repeat.spec.ts` does each action twice in a row.
 - A step a person would not take (sleep, force, synthetic event, retry loop, click-then-leave) is a product
   finding: `tests/test_test_hygiene.py` fails on it; a kept use goes on its allowlist with a reason.
-  `cd e2e && npm run typecheck && npm run lint` (no floating promises) runs in CI.
+  `cd e2e && npm run typecheck && npm run lint && npm run format:check` runs in CI (tsc 7; ESLint strict +
+  stylistic type-checked, no floating promises, older findings parked in `eslint-suppressions.json`; Prettier).
 
 **Docs tour and fleet**
 - Never test against a checkout's plain `docker compose up`: it uses `./data/db` and the project

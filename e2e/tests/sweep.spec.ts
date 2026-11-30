@@ -29,7 +29,7 @@ test.beforeAll(async ({ playwright }, info) => {
   await ctx.dispose();
 });
 
-const PAGES: Array<[name: string, path: () => string, title: () => string | RegExp, heading: string]> = [
+const PAGES: [name: string, path: () => string, title: () => string | RegExp, heading: string][] = [
   ['dashboard', () => '/', () => /^Dashboard - Bank of Tina$/, 'User Balances'],
   ['add transaction', () => '/transaction/add', () => /^Add Transaction - Bank of Tina$/, 'Who paid?'],
   ['all transactions', () => '/transactions', () => /^Transactions - Bank of Tina$/, 'Transactions'],

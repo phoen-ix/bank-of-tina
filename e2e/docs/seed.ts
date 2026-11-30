@@ -358,7 +358,8 @@ export async function seedDemo(baseURL: string, lang: Lang): Promise<Demo> {
     }
 
     // Lena left after her farewell lunch.
-    if (!/bg-secondary/.test(await f.html(`/user/${id.lena}`))) await f.post(`/user/${id.lena}/toggle-active`, {});
+    if (!(await f.html(`/user/${id.lena}`)).includes('bg-secondary'))
+      await f.post(`/user/${id.lena}/toggle-active`, {});
 
     await backups(f);
     return { ids: id };

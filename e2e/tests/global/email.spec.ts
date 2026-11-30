@@ -10,7 +10,7 @@ const MAILPIT = process.env.MAILPIT_URL ?? '';
 interface Mail {
   ID: string;
   Subject: string;
-  To: Array<{ Address: string }>;
+  To: { Address: string }[];
 }
 
 async function mails(api: APIRequestContext, to: string): Promise<Mail[]> {

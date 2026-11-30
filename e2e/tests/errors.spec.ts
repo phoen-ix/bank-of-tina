@@ -26,7 +26,11 @@ test('rate limit is per client: another client can still add users', async ({ ap
 test('a form posted without its CSRF token is refused with a message', async ({ page, app }) => {
   const u = await app.addUser();
   await page.goto(`/user/${u.id}`);
-  await page.locator('input[name="csrf_token"]').evaluateAll((els) => els.forEach((e) => e.remove()));
+  await page.locator('input[name="csrf_token"]').evaluateAll((els) => {
+    els.forEach((e) => {
+      e.remove();
+    });
+  });
   const res = page.waitForResponse((r) => r.url().endsWith('/toggle-active'));
   await page.getByRole('button', { name: 'Deactivate User' }).click();
   expect((await res).status()).toBe(302);

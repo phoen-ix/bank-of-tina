@@ -162,9 +162,9 @@ jobs:
           npx playwright install --with-deps chromium
 
       # A missing await lets a test run on before its step has happened.
-      - name: Typecheck and lint the specs
+      - name: Typecheck, lint and format-check the specs
         working-directory: e2e
-        run: npm run typecheck && npm run lint
+        run: npm run typecheck && npm run lint && npm run format:check
 
       - name: E2E suite
         run: ARTIFACTS="$RUNNER_TEMP/e2e" scripts/e2e.sh
