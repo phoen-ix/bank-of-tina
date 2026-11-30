@@ -84,7 +84,7 @@ def test_the_e2e_inventory_lists_every_route_and_counts_its_rows(app):
     # e2e/COVERAGE.md section 1 has one row per served rule (some split by form or method).
     text = (ROOT / "e2e" / "COVERAGE.md").read_text()
     section = text[text.index("## 1.") : text.index("## 2.")]
-    rows = re.findall(r"^\| \d+ \| `([^`]+)` \|", section, re.M)
+    rows = re.findall(r"^\| \d+ +\| `([^`]+)` +\|", section, re.M)
     served = {re.sub(r"<[^>]*>", "<>", r.rule) for r in app.url_map.iter_rules()}
     assert {re.sub(r"<[^>]*>", "<>", r) for r in rows} == served
     assert f"Every route ({len(served) - 1} rules + /static)" in text
@@ -93,7 +93,7 @@ def test_the_e2e_inventory_lists_every_route_and_counts_its_rows(app):
     lines = sum(bool(pattern.search(line)) for p in TEMPLATES.glob("*.html") for line in p.read_text().splitlines())
     assert f"in the templates ({lines} lines)" in text
 
-    numbered = re.findall(r"^\| (\d+) \|", text, re.M)
+    numbered = re.findall(r"^\| (\d+) +\|", text, re.M)
     assert numbered == [str(i) for i in range(1, len(numbered) + 1)], "rows numbered 1..n, each once"
     done, open_ = text.count("| ✅"), text.count("| ❌")
     assert f"**Items: {len(numbered)} · ✅ {done} · ❌ {open_}**" in text
