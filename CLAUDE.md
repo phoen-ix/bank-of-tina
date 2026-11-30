@@ -13,7 +13,7 @@ mise x uv@0.13.10 -- bash scripts/lock.sh           # after a pyproject.toml cha
 FLASK_TESTING=1 python -m pytest tests/ -v          # SQLite in-memory, no services needed
 TEST_DATABASE_URL=mysql+pymysql://u:p@127.0.0.1:24106/db python -m pytest  # throwaway MariaDB (CI job test-mariadb)
 python -m pytest --collect-only -q | tail -1         # how many tests there are
-ruff check . && ruff format --check .               # lint + format (pyproject.toml), as in CI
+ruff check . && ruff format --check .               # lint + format (ruff.toml), as in CI
 
 flask db migrate -m "description"   # from app/, against a DB at the current head; runs on next start
 

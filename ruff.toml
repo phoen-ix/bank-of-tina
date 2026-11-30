@@ -1,0 +1,22 @@
+# fleet-copy: .fleet@4b399b8 templates/python/ruff.toml
+# The one ruff config for every Python repo (~/repos/.fleet/STANDARDS.md). Lives next to pyproject.toml;
+# target-version comes from its requires-python. ruff itself is pinned exactly in the dev dependency group.
+line-length = 120
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+# Line length is the formatter's job; what it cannot wrap (long strings, URLs, nosemgrep markers) stays.
+ignore = ["E501"]
+
+[lint.flake8-bugbear]
+# FastAPI's dependency markers are meant to be called in argument defaults.
+extend-immutable-calls = [
+  "fastapi.Body", "fastapi.Cookie", "fastapi.Depends", "fastapi.File", "fastapi.Form",
+  "fastapi.Header", "fastapi.Path", "fastapi.Query", "fastapi.Security",
+]
+
+# The app's modules import each other by bare name (the image runs app/ as its root): first-party.
+[lint.isort]
+known-first-party = [
+  "app", "backup_service", "config", "email_service", "extensions", "helpers", "models", "routes", "scheduler_jobs",
+]
