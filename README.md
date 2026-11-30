@@ -1,10 +1,10 @@
-# 🏦 Bank of Tina
+# Bank of Tina
 
 Eine selbst gehostete Webanwendung für gemeinsame Ausgaben und Salden in einem kleinen Büro oder einer Gruppe. Komplett zweisprachig (Deutsch und Englisch), gebaut mit Flask und MariaDB, läuft vollständig in Docker — keine externen Dienste erforderlich.
 
 <img src="docs/screenshots/dashboard.de.png" alt="Übersicht: Benutzersalden, letzte Transaktionen und Schnellaktionen" width="800">
 
-**Status:** einsatzbereit für ein vertrauenswürdiges Team. Die App hat keine Anmeldung, also nur hinter einem Reverse-Proxy mit Authentifizierung oder im vertrauenswürdigen LAN betreiben ([Schnellstart](#-schnellstart)).
+**Status:** einsatzbereit für ein vertrauenswürdiges Team. Die App hat keine Anmeldung, also nur hinter einem Reverse-Proxy mit Authentifizierung oder im vertrauenswürdigen LAN betreiben ([Schnellstart](#schnellstart)).
 
 - **Ausgaben mit Belegen**, Einzahlungen und Auszahlungen; Salden in Echtzeit
 - **Wöchentliche Saldo-E-Mails** pro Benutzer und eine Admin-Zusammenfassung
@@ -13,13 +13,13 @@ Eine selbst gehostete Webanwendung für gemeinsame Ausgaben und Salden in einem 
 
 Jede Seite mit einem Satz dazu: [Screenshot-Galerie](docs/screenshots/README.md). Schritt für Schritt: [Bedienungsanleitung](docs/manual.de.md).
 
-> **🇬🇧 [English version below](#-english) / 🇩🇪 Deutsche Version zuerst**
+> **🇬🇧 [English version below](#english) / 🇩🇪 Deutsche Version zuerst**
 
-**Inhalt:** [Funktionen](#-funktionen) · [Schnellstart](#-schnellstart) · [Bedienungsanleitung](#-bedienungsanleitung) · [Dateistruktur](#-dateistruktur) · [Sicherheit](#-sicherheitshinweise) · [Wartung](#-wartung) · [Fehlerbehebung](#-fehlerbehebung) · [Tests](#-tests-ausführen) · [Screenshots](#-screenshots) · [Zukunftsideen](#-zukunftsideen) · [Lizenz](#lizenz)
+**Inhalt:** [Funktionen](#funktionen) · [Schnellstart](#schnellstart) · [Bedienungsanleitung](#bedienungsanleitung) · [Dateistruktur](#dateistruktur) · [Sicherheit](#sicherheitshinweise) · [Wartung](#wartung) · [Fehlerbehebung](#fehlerbehebung) · [Tests](#tests-ausführen) · [Screenshots](#screenshots) · [Zukunftsideen](#zukunftsideen) · [Lizenz](#lizenz)
 
 ---
 
-## ✨ Funktionen
+## Funktionen
 
 ### Benutzer & Salden
 - **Teammitglieder** mit Name und E-Mail; der Saldo jedes Benutzers wird in Echtzeit geführt.
@@ -86,7 +86,7 @@ Eine eigene **Diagramme**-Seite (Navigationsleiste → Diagramme) mit einer geme
 
 <img src="docs/screenshots/charts-history.de.png" alt="Diagramme: Saldenverlauf aller Benutzer über 90 Tage" width="800">
 
-### 🌐 Mehrsprachigkeit (i18n)
+### Mehrsprachigkeit (i18n)
 - **Deutsch und Englisch**, app-weit umschaltbar unter Einstellungen → Allgemein → Sprache (in der Datenbank gespeichert). Standard ist Deutsch (`de`).
 - **Vollständig übersetzt**: alle UI-Elemente, Flash-Nachrichten, E-Mail-Vorlagen, Diagrammbeschriftungen und Transaktionstyp-Badges; Monatsnamen und Tagesheader in der gewählten Sprache.
 - **Flask-Babel** mit Standard-gettext-Dateien (`.po`/`.mo`).
@@ -151,7 +151,7 @@ Sechs Tabs: **Allgemein**, **E-Mail**, **Häufige**, **Backup**, **Vorlagen** un
 
 ---
 
-## 🚀 Schnellstart
+## Schnellstart
 
 Voraussetzung: Docker und Docker Compose (Plugin `docker compose` oder eigenständiges `docker-compose`).
 
@@ -183,13 +183,13 @@ Die App hat **keine Anmeldung**. Deshalb wird Port 5000 standardmäßig nur auf 
 
 ---
 
-## 📱 Bedienungsanleitung
+## Bedienungsanleitung
 
 Die häufigsten Aufgaben Schritt für Schritt mit Screenshots, von „Benutzer hinzufügen" bis „Sprache wechseln", plus alle Einstellungs-Tabs: [docs/manual.de.md](docs/manual.de.md).
 
 ---
 
-## 🗂️ Dateistruktur
+## Dateistruktur
 
 ```
 bank-of-tina/
@@ -237,7 +237,7 @@ bank-of-tina/
 
 ---
 
-## 🔒 Sicherheitshinweise
+## Sicherheitshinweise
 
 - **Keine Anmeldung**: jeder, der Port 5000 erreicht, kann alles sehen und ändern, auch Backups herunterladen (sie enthalten `SECRET_KEY` und Datenbank-Passwörter) oder einspielen. Deshalb ist der Port standardmäßig nur auf `127.0.0.1` veröffentlicht; siehe [Schnellstart](#zugriff-von-anderen-rechnern).
 - **Content Security Policy**: jede HTML-Antwort enthält einen Nonce-basierten CSP-Header:
@@ -262,19 +262,19 @@ bank-of-tina/
 
 ---
 
-## 🔧 Wartung
+## Wartung
 
 MariaDB-Upgrade, Health-Check (`/health`), Logs, manueller Datenbank-Dump, Aktualisieren und Zurücksetzen: [Bedienungsanleitung → Betrieb & Wartung](docs/manual.de.md#betrieb--wartung).
 
 ---
 
-## 🐛 Fehlerbehebung
+## Fehlerbehebung
 
 E-Mail-Versand, Beleg-Upload, belegter Port, Zugriff von anderen Rechnern, Start von Web- und DB-Container: [Bedienungsanleitung → Fehlerbehebung](docs/manual.de.md#fehlerbehebung).
 
 ---
 
-## 🧪 Tests ausführen
+## Tests ausführen
 
 Tests verwenden eine SQLite-In-Memory-Datenbank und benötigen keine laufenden Dienste:
 
@@ -303,7 +303,7 @@ scripts/e2e.sh tests/search.spec.ts    # weitere Argumente gehen an `playwright 
 
 ---
 
-## 📸 Screenshots
+## Screenshots
 
 Alle Bilder in diesem README und in der Bedienungsanleitung stammen aus einer automatischen Tour (Playwright, `e2e/docs/`), die eine Demo-Büro-Belegschaft über die Weboberfläche anlegt und jede Seite in beiden Sprachen fotografiert. Übersicht aller Bilder: [`docs/screenshots/`](docs/screenshots/README.md).
 
@@ -317,7 +317,7 @@ oxipng -o 4 --strip safe docs/screenshots/*.png   # vor dem Commit: hält das 6-
 
 ---
 
-## 💡 Zukunftsideen
+## Zukunftsideen
 
 - [ ] CSV-/Excel-Export von Transaktionen
 - [ ] Benutzerauthentifizierung und Login-System
@@ -338,13 +338,13 @@ Entwickelt mit ❤️ um Büro-Mittagessen einfacher zu machen! 🥗
 ---
 ---
 
-# 🇬🇧 English
+# English
 
 A self-hosted web application for tracking shared expenses and balances within a small office or group. Fully bilingual (German and English), built with Flask and MariaDB, runs entirely in Docker — no external services required.
 
 <img src="docs/screenshots/dashboard.png" alt="Dashboard: user balances, recent transactions and quick actions" width="800">
 
-**Status:** ready for a trusted team. The app has no login, so run it behind an authenticating reverse proxy or on a trusted LAN only ([Quick start](#-quick-start)).
+**Status:** ready for a trusted team. The app has no login, so run it behind an authenticating reverse proxy or on a trusted LAN only ([Quick start](#quick-start)).
 
 - **Expenses with receipts**, deposits and withdrawals; real-time balances
 - **Weekly balance emails** per user and an admin summary
@@ -353,11 +353,11 @@ A self-hosted web application for tracking shared expenses and balances within a
 
 Every screen with a sentence each: [screenshot gallery](docs/screenshots/README.md). Step by step: [Usage Guide](docs/manual.md).
 
-**Contents:** [Features](#-features) · [Quick start](#-quick-start) · [Usage Guide](#-usage-guide) · [Security](#-security-notes) · [Maintenance](#-maintenance) · [Troubleshooting](#-troubleshooting) · [Tests](#-running-tests) · [Screenshots](#-screenshots-1) · [Future Ideas](#-future-ideas) · [License](#license)
+**Contents:** [Features](#features) · [Quick start](#quick-start) · [Usage Guide](#usage-guide) · [Security](#security-notes) · [Maintenance](#maintenance) · [Troubleshooting](#troubleshooting) · [Tests](#running-tests) · [Screenshots](#screenshots-1) · [Future Ideas](#future-ideas) · [License](#license)
 
 ---
 
-## ✨ Features
+## Features
 
 ### Users & Balances
 - **Team members** with name and email; every user's balance is tracked in real time.
@@ -424,7 +424,7 @@ A dedicated **Charts** page (nav bar → Charts) with a shared filter bar and fo
 
 <img src="docs/screenshots/charts-history.png" alt="Charts: every user's running balance over 90 days" width="800">
 
-### 🌐 Internationalization (i18n)
+### Internationalization (i18n)
 - **German and English**, switchable app-wide via Settings → General → Language (stored in the database). The default is German (`de`).
 - **Full coverage**: all UI elements, flash messages, email templates, chart labels, and transaction type badges; month names and day headers in the selected language.
 - **Flask-Babel** with standard gettext `.po`/`.mo` files.
@@ -489,7 +489,7 @@ Six tabs: **General**, **Email**, **Common**, **Backup**, **Templates**, and **U
 
 ---
 
-## 🚀 Quick start
+## Quick start
 
 Prerequisite: Docker and Docker Compose (plugin `docker compose` or standalone `docker-compose`).
 
@@ -521,13 +521,13 @@ The app has **no login**. That's why port 5000 is published on `127.0.0.1` by de
 
 ---
 
-## 📱 Usage Guide
+## Usage Guide
 
 The common tasks step by step with screenshots, from "Adding Users" to "Switching Language", plus every Settings tab: [docs/manual.md](docs/manual.md).
 
 ---
 
-## 🔒 Security Notes
+## Security Notes
 
 - **No login**: anyone who can reach port 5000 can see and change everything, including downloading backups (they contain `SECRET_KEY` and the database passwords) or restoring one. That's why the port is published on `127.0.0.1` by default; see [Quick start](#access-from-other-machines).
 - **Content Security Policy**: every HTML response includes a nonce-based CSP header:
@@ -553,19 +553,19 @@ The common tasks step by step with screenshots, from "Adding Users" to "Switchin
 
 ---
 
-## 🔧 Maintenance
+## Maintenance
 
 MariaDB upgrades, the health check (`/health`), logs, a manual database dump, updating and resetting: [Usage Guide → Operations & Maintenance](docs/manual.md#operations--maintenance).
 
 ---
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 Email sending, receipt uploads, a busy port, access from other machines, web and DB container start-up: [Usage Guide → Troubleshooting](docs/manual.md#troubleshooting).
 
 ---
 
-## 🧪 Running Tests
+## Running Tests
 
 Tests use an in-memory SQLite database and require no running services:
 
@@ -594,7 +594,7 @@ scripts/e2e.sh tests/search.spec.ts    # extra arguments go to `playwright test`
 
 ---
 
-## 📸 Screenshots
+## Screenshots
 
 Every image in this README and in the Usage Guide comes from an automated tour (Playwright, `e2e/docs/`) that seeds a demo office through the web UI and photographs every screen in both languages. Gallery: [`docs/screenshots/`](docs/screenshots/README.md).
 
@@ -608,7 +608,7 @@ oxipng -o 4 --strip safe docs/screenshots/*.png   # before committing: keeps the
 
 ---
 
-## 💡 Future Ideas
+## Future Ideas
 
 - [ ] CSV / Excel export of transactions
 - [ ] User authentication and login system

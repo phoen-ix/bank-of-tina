@@ -1,6 +1,6 @@
 # 📱 Bank of Tina — Usage Guide
 
-The common tasks step by step, every Settings tab at a glance, operations, maintenance and troubleshooting. Installation and feature overview: [README](../README.md#-english). [Deutsche Fassung](manual.de.md).
+The common tasks step by step, every Settings tab at a glance, operations, maintenance and troubleshooting. Installation and feature overview: [README](../README.md#english). [Deutsche Fassung](manual.de.md).
 
 **Contents:** [Adding Users](#adding-users) · [Recording an Expense](#recording-an-expense) · [Deposit or Withdrawal](#recording-a-deposit-or-withdrawal) · [Browsing by Month](#browsing-transactions-by-month) · [Searching](#searching-transactions) · [Editing](#editing-a-transaction) · [Deleting](#deleting-a-transaction) · [Setting Up Email](#setting-up-email) · [Email Templates](#customising-email-templates) · [Creating a Backup](#creating-a-backup) · [Restoring a Backup](#restoring-a-backup) · [Managing Users](#managing-users) · [Switching Language](#switching-language) · [Settings at a Glance](#settings-at-a-glance) · [Operations & Maintenance](#operations--maintenance) · [Troubleshooting](#troubleshooting)
 
