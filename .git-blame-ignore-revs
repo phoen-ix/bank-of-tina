@@ -1,0 +1,5 @@
+# Revisions git blame should skip (formatting-only commits).
+# GitHub uses this file automatically; locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: ruff format with the fleet config (double quotes)
+ef5a5aad79fd2a0d88cb8ce6d1c0222bdf9696fa
