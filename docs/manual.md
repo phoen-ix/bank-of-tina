@@ -121,7 +121,7 @@ Everything is configured in the web UI; no `.env` editing needed. The Settings p
 ## Operations & Maintenance
 
 ### MariaDB upgrades
-The `db` service sets `MARIADB_AUTO_UPGRADE=1`, so the container upgrades `mariadb-data/` in place on its first start with a newer major version. Take a backup first (**Settings** → **Backup**, or `docker compose exec db mariadb-dump ...`) — a major-version upgrade cannot be rolled back.
+The `db` service sets `MARIADB_AUTO_UPGRADE=1`, so the container upgrades `data/db/` in place on its first start with a newer major version. Take a backup first (**Settings** → **Backup**, or `docker compose exec db mariadb-dump ...`) — a major-version upgrade cannot be rolled back.
 
 ### Health check
 ```bash
@@ -154,10 +154,12 @@ docker compose exec db sh -c 'mariadb-dump -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" 
 docker compose build && docker compose up -d
 ```
 
+An install that still keeps the database in `mariadb-data/` (the path before `data/db/`) moves it first, with the stack down: `docker compose down && mkdir -p data && mv mariadb-data data/db`.
+
 ### Reset everything ⚠️ (deletes all data)
 ```bash
 docker compose down
-rm -rf mariadb-data/ uploads/*/ icons/*
+rm -rf data/ uploads/*/ icons/*
 docker compose up -d
 ```
 
@@ -170,4 +172,4 @@ docker compose up -d
 | Port 5000 in use | Change the host port in `docker-compose.yml` (`"${BIND_ADDRESS:-127.0.0.1}:8080:5000"`) |
 | App not reachable from other machines | The port is published on `127.0.0.1` by default — use a reverse proxy or set `BIND_ADDRESS=0.0.0.0` (see [Quick Start](../README.md#access-from-other-machines)) |
 | Web container won't start | `docker compose logs web` — the app retries DB connections up to 5 times with exponential backoff on startup; check db logs if all retries fail |
-| DB connection refused | Ensure `mariadb-data/` is writable; `docker compose restart db` |
+| DB connection refused | Ensure `data/db/` is writable; `docker compose restart db` |

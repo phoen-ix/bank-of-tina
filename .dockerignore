@@ -3,7 +3,7 @@ uploads/
 backups/
 icons/
 app/static/icons/
-mariadb-data/
+/data/
 
 # Environment & secrets
 .env

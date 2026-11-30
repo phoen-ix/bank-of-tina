@@ -29,7 +29,7 @@ services:
       # Upgrade an existing data directory in place when the image moves to a newer major (dump first).
       MARIADB_AUTO_UPGRADE: "1"
     volumes:
-      - ./mariadb-data:/var/lib/mysql
+      - ./data/db:/var/lib/mysql
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s

@@ -12,7 +12,7 @@
 # _docs. The checkout's .env is never read. ARTIFACTS: Playwright's results and HTML
 # report, and the stack log on failure (default: a temp dir). The stack uses
 # named volumes only (docker-compose.e2e.yml), never the checkout's
-# mariadb-data/ or uploads/. Node + `npm ci` + `npx playwright install
+# data/db/ or uploads/. Node + `npm ci` + `npx playwright install
 # chromium` in e2e/ are the caller's.
 set -euo pipefail
 

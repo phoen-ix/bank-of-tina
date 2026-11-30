@@ -2,7 +2,7 @@
 .env
 
 # Database
-mariadb-data/
+/data/
 database/
 
 # Uploads

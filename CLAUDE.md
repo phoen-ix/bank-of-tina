@@ -123,7 +123,7 @@ On the fleet VM, Docker runs go through the fleet's `slot` gate (`slot heavy ban
   `cd e2e && npm run typecheck && npm run lint` (no floating promises) runs in CI.
 
 **Docs tour and fleet**
-- Never test against a checkout's plain `docker compose up`: it uses `./mariadb-data` and the project
+- Never test against a checkout's plain `docker compose up`: it uses `./data/db` and the project
   name `bank-of-tina`. The tour uses `docker-compose.e2e.yml` (named volumes, own container names) under
   `COMPOSE_PROJECT_NAME=bank-of-tina_docs`; the scripts accept only `*_e2e`/`*_docs` project names and never read the checkout's `.env`. Port block on the fleet VM:
   24100 (`PORT_BASE=24100`).

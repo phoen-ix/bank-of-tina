@@ -121,7 +121,7 @@ Alles wird in der Web-UI eingestellt, kein `.env`-Bearbeiten nötig. Die Einstel
 ## Betrieb & Wartung
 
 ### MariaDB-Upgrade
-Der `db`-Service setzt `MARIADB_AUTO_UPGRADE=1`: Beim ersten Start mit einer neueren Major-Version wird `mariadb-data/` automatisch aktualisiert. Vorher ein Backup erstellen (**Einstellungen** → **Backup** oder `docker compose exec db mariadb-dump ...`) — ein Major-Upgrade lässt sich nicht zurückrollen.
+Der `db`-Service setzt `MARIADB_AUTO_UPGRADE=1`: Beim ersten Start mit einer neueren Major-Version wird `data/db/` automatisch aktualisiert. Vorher ein Backup erstellen (**Einstellungen** → **Backup** oder `docker compose exec db mariadb-dump ...`) — ein Major-Upgrade lässt sich nicht zurückrollen.
 
 ### Health-Check
 ```bash
@@ -154,10 +154,12 @@ docker compose exec db sh -c 'mariadb-dump -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" 
 docker compose build && docker compose up -d
 ```
 
+Eine Installation, die die Datenbank noch in `mariadb-data/` hält (der Pfad vor `data/db/`), verschiebt sie vorher bei gestopptem Stack: `docker compose down && mkdir -p data && mv mariadb-data data/db`.
+
 ### Alles zurücksetzen ⚠️ (löscht alle Daten)
 ```bash
 docker compose down
-rm -rf mariadb-data/ uploads/*/ icons/*
+rm -rf data/ uploads/*/ icons/*
 docker compose up -d
 ```
 
@@ -170,4 +172,4 @@ docker compose up -d
 | Port 5000 belegt | Host-Port in `docker-compose.yml` ändern (`"${BIND_ADDRESS:-127.0.0.1}:8080:5000"`) |
 | App von anderen Rechnern nicht erreichbar | Port ist standardmäßig nur auf `127.0.0.1` veröffentlicht — Reverse-Proxy verwenden oder `BIND_ADDRESS=0.0.0.0` setzen (siehe [Schnellstart](../README.md#zugriff-von-anderen-rechnern)) |
 | Web-Container startet nicht | `docker compose logs web` — die App wiederholt DB-Verbindungen bis zu 5 Mal mit exponentiellem Backoff beim Start; db-Logs prüfen wenn alle Versuche fehlschlagen |
-| DB-Verbindung abgelehnt | Sicherstellen dass `mariadb-data/` beschreibbar ist; `docker compose restart db` |
+| DB-Verbindung abgelehnt | Sicherstellen dass `data/db/` beschreibbar ist; `docker compose restart db` |

@@ -228,7 +228,7 @@ bank-of-tina/
 ├── uploads/                      # Belege — als JJJJ/MM/TT/ organisiert (Bind-Mount)
 ├── backups/                      # Backup-Archive (Bind-Mount)
 ├── icons/                        # PWA-Icons (Bind-Mount; beim ersten Start automatisch generiert)
-├── mariadb-data/                 # MariaDB-Datenverzeichnis (Bind-Mount)
+├── data/db/                      # MariaDB-Datenverzeichnis (Bind-Mount)
 ├── Dockerfile
 ├── docker-compose.yml
 ├── docker-compose.e2e.yml        # Overlay für E2E-Suite und Screenshot-Tour (eigene Container-Namen, benannte Volumes, Mailpit)
@@ -291,7 +291,7 @@ Die Tests decken Hilfsfunktionen, Modelle, Routen, Einstellungen, Diagramme, Hea
 ### E2E
 
 Die Playwright-Suite in `e2e/tests/` bedient jede Seite und jede Funktion im Browser (Inventar: [`e2e/COVERAGE.md`](e2e/COVERAGE.md)).
-- `scripts/e2e.sh` baut das Produktions-Image und startet App, MariaDB und Mailpit als Wegwerf-Stack unter dem Projektnamen `bank-of-tina_e2e` (nie auf `./mariadb-data`).
+- `scripts/e2e.sh` baut das Produktions-Image und startet App, MariaDB und Mailpit als Wegwerf-Stack unter dem Projektnamen `bank-of-tina_e2e` (nie auf `./data/db`).
 - Danach räumt das Skript alles weg.
 - `e2e/tests/usecases/` folgt jeder Übergabe von einer Person zur nächsten (die Mail eines Mitglieds nach einer Ausgabe, was der Betreiber einstellt, ein mitgenommenes Backup) bis auf deren Bildschirm ([`e2e/COVERAGE.c.md`](e2e/COVERAGE.c.md)); allein: `scripts/e2e.sh tests/usecases --no-deps`.
 
@@ -307,7 +307,7 @@ scripts/e2e.sh tests/search.spec.ts    # weitere Argumente gehen an `playwright 
 
 Alle Bilder in diesem README und in der Bedienungsanleitung stammen aus einer automatischen Tour (Playwright, `e2e/docs/`), die eine Demo-Büro-Belegschaft über die Weboberfläche anlegt und jede Seite in beiden Sprachen fotografiert. Übersicht aller Bilder: [`docs/screenshots/`](docs/screenshots/README.md).
 
-Neu erzeugen (braucht Docker und Node; startet für jede Sprache einen Wegwerf-Stack unter dem Projektnamen `bank-of-tina_docs`, nie auf `./mariadb-data`):
+Neu erzeugen (braucht Docker und Node; startet für jede Sprache einen Wegwerf-Stack unter dem Projektnamen `bank-of-tina_docs`, nie auf `./data/db`):
 
 ```bash
 cd e2e && npm ci && npx playwright install chromium && cd ..
@@ -550,7 +550,7 @@ The common tasks step by step with screenshots, from "Adding Users" to "Switchin
   - set a strong, random `SECRET_KEY` in your `.env` file and never commit it (it is in `.gitignore`)
   - use an **App Password** for Gmail rather than your main account password
   - for access from other machines, put a reverse proxy (nginx, Caddy) with authentication in front (`BEHIND_PROXY=1`)
-  - back up the `mariadb-data/` directory regularly, or use the built-in **Backup** feature (Settings → Backup tab)
+  - back up the `data/db/` directory regularly, or use the built-in **Backup** feature (Settings → Backup tab)
 
 ---
 
@@ -583,7 +583,7 @@ The tests cover helpers, models, routes, settings, analytics, health check, emai
 ### E2E
 
 The Playwright suite in `e2e/tests/` drives every page and feature in a browser (inventory: [`e2e/COVERAGE.md`](e2e/COVERAGE.md)).
-- `scripts/e2e.sh` builds the production image and starts the app, MariaDB and Mailpit as a throwaway stack under the project name `bank-of-tina_e2e` (never on `./mariadb-data`).
+- `scripts/e2e.sh` builds the production image and starts the app, MariaDB and Mailpit as a throwaway stack under the project name `bank-of-tina_e2e` (never on `./data/db`).
 - Afterwards it removes it all.
 - `e2e/tests/usecases/` follows every hand-over from one person to the next (a member's mail after an expense, what the operator sets, a backup taken home) to that person's screen ([`e2e/COVERAGE.c.md`](e2e/COVERAGE.c.md)); alone: `scripts/e2e.sh tests/usecases --no-deps`.
 
@@ -599,7 +599,7 @@ scripts/e2e.sh tests/search.spec.ts    # extra arguments go to `playwright test`
 
 Every image in this README and in the Usage Guide comes from an automated tour (Playwright, `e2e/docs/`) that seeds a demo office through the web UI and photographs every screen in both languages. Gallery: [`docs/screenshots/`](docs/screenshots/README.md).
 
-To regenerate (needs Docker and Node; starts a throwaway stack per language under the project name `bank-of-tina_docs`, never on `./mariadb-data`):
+To regenerate (needs Docker and Node; starts a throwaway stack per language under the project name `bank-of-tina_docs`, never on `./data/db`):
 
 ```bash
 cd e2e && npm ci && npx playwright install chromium && cd ..

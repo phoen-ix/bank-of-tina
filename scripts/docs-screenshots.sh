@@ -11,7 +11,7 @@
 # The checkout's .env is never read. ARTIFACTS: where Playwright's test results go
 # (default: a temp dir). DOCS_LANGS (default "en de"): which screenshot sets.
 # The stack uses named volumes only (docker-compose.e2e.yml), never the
-# checkout's mariadb-data/ or uploads/. Node + `npm ci` in e2e/ are the caller's.
+# checkout's data/db/ or uploads/. Node + `npm ci` in e2e/ are the caller's.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
