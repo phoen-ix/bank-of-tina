@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import os
@@ -451,15 +452,11 @@ def search() -> str:
             except ValueError:
                 pass
         if amount_min:
-            try:
+            with contextlib.suppress(InputError):
                 stmt = stmt.where(Transaction.amount >= parse_amount(amount_min))
-            except InputError:
-                pass
         if amount_max:
-            try:
+            with contextlib.suppress(InputError):
                 stmt = stmt.where(Transaction.amount <= parse_amount(amount_max))
-            except InputError:
-                pass
         if has_receipt:
             stmt = stmt.where(Transaction.receipt_path.isnot(None), Transaction.receipt_path != "")
 

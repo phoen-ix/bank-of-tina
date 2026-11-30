@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import secrets
@@ -84,10 +85,8 @@ def delete_receipt_file(receipt_path: str | None, exclude_transaction_id: int) -
     if others:
         return
     abs_path = os.path.join(current_app.config["UPLOAD_FOLDER"], receipt_path)
-    try:
+    with contextlib.suppress(OSError):
         os.remove(abs_path)
-    except OSError:
-        pass
 
 
 def adjust_balance(user_id: int | None, delta: Decimal) -> None:

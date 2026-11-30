@@ -8,7 +8,6 @@ Create Date: 2026-02-28 12:00:00.000000
 
 from alembic import op
 
-
 # revision identifiers, used by Alembic.
 revision = "a1b2c3d4e5f6"
 down_revision = "6b61644b7da2"
