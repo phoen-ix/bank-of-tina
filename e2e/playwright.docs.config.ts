@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test';
 
 /* The docs tour (./docs): screenshots of every screen for the READMEs and
  * docs/screenshots/, and a render check of every page it visits. One project
@@ -16,9 +16,14 @@ function language(locale: string, lang: string) {
     locale,
     launchOptions: {
       args: [`--lang=${locale}`],
-      env: { ...process.env, LANG: `${lang}.UTF-8`, LANGUAGE: `${lang}:${locale.slice(0, 2)}`, LC_ALL: `${lang}.UTF-8` },
+      env: {
+        ...process.env,
+        LANG: `${lang}.UTF-8`,
+        LANGUAGE: `${lang}:${locale.slice(0, 2)}`,
+        LC_ALL: `${lang}.UTF-8`,
+      },
     },
-  }
+  };
 }
 
 export default defineConfig({
@@ -49,4 +54,4 @@ export default defineConfig({
     { name: 'en', use: language('en-GB', 'en_GB') },
     { name: 'de', use: language('de-AT', 'de_AT') },
   ],
-})
+});

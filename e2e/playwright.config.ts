@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test';
 
 /* The e2e suite (./tests), inventory in COVERAGE.md. Run it through
  * scripts/e2e.sh, which starts a throwaway stack (app, MariaDB, Mailpit):
@@ -16,7 +16,7 @@ import { defineConfig, devices } from '@playwright/test'
  * Every request carries a per-test X-Forwarded-For (tests/fixtures.ts), so the
  * app's per-client rate limits never couple two tests. */
 
-const CI = !!process.env.CI
+const CI = !!process.env.CI;
 
 export default defineConfig({
   testDir: './tests',
@@ -46,6 +46,12 @@ export default defineConfig({
     { name: 'setup', testMatch: /setup\.ts$/ },
     { name: 'app', testIgnore: [/global\//, /usecases\//, /setup\.ts$/], dependencies: ['setup'] },
     { name: 'global', testMatch: /global\/.*\.spec\.ts$/, dependencies: ['app'], fullyParallel: false, workers: 1 },
-    { name: 'usecases', testMatch: /usecases\/.*\.spec\.ts$/, dependencies: ['global'], fullyParallel: false, workers: 1 },
+    {
+      name: 'usecases',
+      testMatch: /usecases\/.*\.spec\.ts$/,
+      dependencies: ['global'],
+      fullyParallel: false,
+      workers: 1,
+    },
   ],
-})
+});
