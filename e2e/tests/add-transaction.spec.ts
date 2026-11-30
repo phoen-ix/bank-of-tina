@@ -194,7 +194,7 @@ test.describe('deposit and withdrawal', () => {
   test('invalid amounts are refused and change nothing', async ({ page, app }) => {
     const u = await app.addUser()
     for (const [amount, message] of [['abc', '"abc" is not a valid amount.'], ['0', 'Amounts must be greater than zero.'],
-      ['-5', 'Amounts must be greater than zero.'], ['1e5', '"1e5" is not a valid amount.']]) {
+      ['-5', 'Amounts must be greater than zero.'], ['1e5', '"1e5" is not a valid amount.']] as const) {
       await page.goto('/transaction/add?type=deposit')
       await page.locator('#deposit').getByLabel('User').selectOption({ label: u.name })
       await page.locator('#deposit').getByLabel('Amount (€)').fill(amount)

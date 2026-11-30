@@ -11,7 +11,7 @@ test.describe('service worker', () => {
     guard.allow(/ERR_INTERNET_DISCONNECTED|Failed to load resource/)
     await page.goto('/')
     await page.evaluate(() => navigator.serviceWorker.ready)
-    const cache = /const CACHE = '([^']+)'/.exec(await (await page.request.get('/sw.js')).text())![1]
+    const cache = /const CACHE = '([^']+)'/.exec(await (await page.request.get('/sw.js')).text())![1]!
     await expect.poll(() => page.evaluate((name) => caches.has(name), cache)).toBe(true)
     await context.setOffline(true)
     await page.goto('/transactions').catch(() => {})
@@ -45,7 +45,7 @@ test('navbar links and brand', async ({ page }) => {
     ['Charts', '/analytics', 'Charts & Statistics'],
     ['Settings', '/settings', 'Settings'],
     ['Dashboard', '/', 'Dashboard'],
-  ]) {
+  ] as const) {
     await nav.getByRole('link', { name, exact: true }).click()
     await expect(page).toHaveURL(url)
     await expect(page).toHaveTitle(new RegExp(`^${title} [-–] Bank of Tina$`))

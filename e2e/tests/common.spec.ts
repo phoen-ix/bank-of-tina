@@ -98,7 +98,7 @@ test('server-side checks: blank values and unknown ids', async ({ app }) => {
   expect(await app.post('/settings/common-items/add', { name: '  ' }, { error: true })).toContain('Item name is required.')
   expect(await app.post('/settings/common-descriptions/add', { value: ' ' }, { error: true })).toContain('Description is required.')
   expect(await app.post('/settings/common-blacklist/add', { type: 'colour', value: 'red' }, { error: true })).toContain('Invalid blacklist entry.')
-  const token = /<meta name="csrf-token" content="([^"]+)"/.exec(await app.html('/search'))![1]
+  const token = /<meta name="csrf-token" content="([^"]+)"/.exec(await app.html('/search'))![1]!
   for (const kind of ['common-items', 'common-descriptions', 'common-prices', 'common-blacklist']) {
     expect((await app.api.post(`/settings/${kind}/99999999/delete`, { form: { csrf_token: token } })).status(), kind).toBe(404)
   }

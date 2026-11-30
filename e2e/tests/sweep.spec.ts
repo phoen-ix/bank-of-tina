@@ -19,8 +19,8 @@ test.beforeAll(async ({ playwright }, info) => {
   const buyer = await app.addUser()
   const desc = `Sweep lunch ${uid()}`
   await app.expense(buyer, desc, [['Soup', '4.20', user]], { receipt: { name: 'scan.png', mimeType: 'image/png', buffer: PNG } })
-  ;[txId] = await app.transactionIds(desc)
-  receipt = /href="\/receipt\/([^"]+)"/.exec(await app.html(`/user/${user.id}`))![1]
+  txId = (await app.transactionIds(desc))[0]!
+  receipt = /href="\/receipt\/([^"]+)"/.exec(await app.html(`/user/${user.id}`))![1]!
   await ctx.dispose()
 })
 

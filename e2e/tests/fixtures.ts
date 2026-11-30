@@ -90,7 +90,7 @@ export class App {
   /** The user's balance as the detail page shows it, e.g. "€-12.50". */
   async balance(user: User): Promise<string> {
     const body = await this.html(`/user/${user.id}`)
-    return /<h4 class="mb-0 balance-[a-z]+">\s*([^<]+?)\s*<\/h4>/.exec(body)![1]
+    return /<h4 class="mb-0 balance-[a-z]+">\s*([^<]+?)\s*<\/h4>/.exec(body)![1]!
   }
 
   /** Ids of the transactions a search for `q` finds, newest first. */

@@ -143,6 +143,6 @@ export async function download(page: Page, trigger: Locator): Promise<string> {
 export function nextSlot(lead = 90_000): { hour: string; minute: string; at: number } {
   const at = Math.ceil((Date.now() + lead) / 300_000) * 300_000
   const clock = new Intl.DateTimeFormat('en-GB', { timeZone: GENERAL.timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-  const [hour, minute] = clock.format(at).split(':')
+  const [hour = '', minute = ''] = clock.format(at).split(':')
   return { hour, minute, at }
 }

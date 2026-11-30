@@ -90,6 +90,7 @@ test('Send Now: every opted-in user gets their balance, the admin a summary', as
   await expectToast(page, /^\d+ email\(s\) sent, 0 failed\.$/)
 
   const [mail] = await mails(request, a.email)
+  if (!mail) throw new Error(`no mail to ${a.email}`)
   expect(mail.Subject).toMatch(/Bank of Tina/)
   const html = await (await request.get(`${MAILPIT}/view/${mail.ID}.html`)).text()
   expect(html).toContain(a.name)
@@ -119,6 +120,7 @@ test('unsubscribe: the link asks first, its button and the one-click POST stop t
   await expectToast(page, /^\d+ email\(s\) sent, 0 failed\.$/)
   const link = async (to: string) => {
     const [mail] = await mails(request, to)
+    if (!mail) throw new Error(`no mail to ${to}`)
     const headers = await (await request.get(`${MAILPIT}/api/v1/message/${mail.ID}/headers`)).json()
     expect(headers['List-Unsubscribe-Post']).toEqual(['List-Unsubscribe=One-Click'])
     expect(headers['Auto-Submitted']).toEqual(['auto-generated'])
@@ -147,6 +149,7 @@ test('twice: the unsubscribe link used a second time still works, and no mail fo
   await sendNow(page)
   await expectToast(page, /^\d+ email\(s\) sent, 0 failed\.$/)
   const [mail] = await mails(request, a.email)
+  if (!mail) throw new Error(`no mail to ${a.email}`)
   const text: string = (await (await request.get(`${MAILPIT}/api/v1/message/${mail.ID}`)).json()).Text
   const link = /\/unsubscribe\/[\w.-]+/.exec(text)![0]
   for (let i = 0; i < 2; i++) {

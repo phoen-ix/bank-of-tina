@@ -14,7 +14,7 @@ async function restore(page: Page, file: string): Promise<string> {
   const done = page.locator('#toastContainer .toast-body').filter({ hasText: `Restore from ${file} completed successfully.` })
   await expect(done).toBeAttached()
   expect(await confirmed).toContain('Restore from this backup?')
-  return /saved as (bot_backup_\S+\.tar\.gz)\.$/.exec((await done.textContent())!.trim())![1]
+  return /saved as (bot_backup_\S+\.tar\.gz)\.$/.exec((await done.textContent())!.trim())![1]!
 }
 
 test('U6 a backup the operator downloads and uploads again brings back what was, and the safety backup undoes that', async ({ page, person, given }) => {

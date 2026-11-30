@@ -47,7 +47,7 @@ test('German blacklist messages name the list in German', async ({ page, app }) 
   for (const [placeholder, value, list] of [
     ['Artikelname für Blacklist', `Servietten ${id}`, 'Artikel'],
     ['Beschreibung für Blacklist', `Diverses ${id}`, 'Beschreibungs'],
-  ]) {
+  ] as const) {
     await page.getByPlaceholder(placeholder).fill(value)
     await page.getByPlaceholder(placeholder).locator('xpath=..').getByRole('button').click()
     await expectToast(page, `"${value}" zur ${list}-Blacklist hinzugefügt.`)

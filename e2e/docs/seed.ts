@@ -85,7 +85,7 @@ function transactions(t: (typeof T)[Lang]): Tx[] {
 }
 
 /** The backups the Backup tab lists, renamed to fixed "scheduled" times. */
-export const BACKUPS = ['bot_backup_2026_06_13_03-00-00.tar.gz', 'bot_backup_2026_06_14_03-00-00.tar.gz']
+export const BACKUPS = ['bot_backup_2026_06_13_03-00-00.tar.gz', 'bot_backup_2026_06_14_03-00-00.tar.gz'] as const
 
 // A 1x1 PNG: the receipt is only ever linked, never shown inline.
 const RECEIPT_PNG = Buffer.from(
@@ -128,7 +128,8 @@ class Forms {
 function userIds(settingsHtml: string): Map<string, number> {
   const ids = new Map<string, number>()
   for (const m of settingsHtml.matchAll(/href="\/user\/(\d+)"[^>]*>\s*<strong>([^<]+)<\/strong>/g)) {
-    ids.set(m[2].trim(), Number(m[1]))
+    const [, id = '', name = ''] = m
+    ids.set(name.trim(), Number(id))
   }
   return ids
 }

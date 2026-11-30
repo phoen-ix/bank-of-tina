@@ -206,7 +206,7 @@ test('unknown user ids answer 404 on every user action', async ({ app }) => {
     expect(res.status(), path).toBe(302) // no CSRF token: refused before the lookup, sent back with a message
   }
   // With a token: 404.
-  const token = /<meta name="csrf-token" content="([^"]+)"/.exec(await app.html('/search'))![1]
+  const token = /<meta name="csrf-token" content="([^"]+)"/.exec(await app.html('/search'))![1]!
   for (const path of ['/user/99999999/edit', '/user/99999999/toggle-active', '/transaction/99999999/delete', '/transaction/99999999/edit']) {
     const res = await app.api.post(path, { form: { csrf_token: token, name: 'x', email: 'x@e2e.example', created_at: '2024-01-01' } })
     expect(res.status(), path).toBe(404)

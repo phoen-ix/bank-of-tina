@@ -36,7 +36,7 @@ test('month navigation: previous/next, jump selects, current month', async ({ pa
   await app.deposit(await app.addUser(), '1', `Old ${uid()}`, { date: '2024-05-02T10:00' })
   // The app's month (its timezone, GENERAL.timezone), not the runner's: CI runs in UTC.
   const parts = new Intl.DateTimeFormat('en', { timeZone: GENERAL.timezone, year: 'numeric', month: 'numeric' }).formatToParts(new Date())
-  const [year, month] = ['year', 'month'].map((t) => Number(parts.find((p) => p.type === t)!.value))
+  const [year = 0, month = 0] = ['year', 'month'].map((t) => Number(parts.find((p) => p.type === t)!.value))
   await page.goto('/transactions')
   await expect(page.getByRole('button', { name: 'Next month' })).toBeDisabled()
   await expect(page.getByLabel('Month', { exact: true })).toHaveValue(String(month))

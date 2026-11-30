@@ -144,7 +144,7 @@ test('one deposit edited twice: the balance follows each edit', async ({ page, a
   const desc = `Edit twice ${uid()}`
   await app.deposit(u, '10', desc)
   await page.goto(`/user/${u.id}`)
-  for (const [amount, balance] of [['12', '€12.00'], ['7', '€7.00']]) {
+  for (const [amount, balance] of [['12', '€12.00'], ['7', '€7.00']] as const) {
     await page.getByRole('row').or(page.locator('.list-group-item')).filter({ hasText: desc }).getByRole('link', { name: 'Edit' }).click()
     await page.getByLabel('Amount (€)').fill(amount)
     await page.getByRole('button', { name: 'Save Changes' }).click()
