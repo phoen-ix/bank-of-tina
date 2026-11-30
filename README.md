@@ -222,9 +222,8 @@ bank-of-tina/
 ├── scripts/e2e.sh                # E2E-Suite gegen einen Wegwerf-Stack (App, MariaDB, Mailpit)
 ├── scripts/docs-screenshots.sh   # Screenshots neu erzeugen (Wegwerf-Stack pro Sprache)
 ├── docs/                         # Bedienungsanleitung (manual.de.md, manual.md), screenshots/ (Galerie) und history.md
-├── docker/
-│   ├── requirements.txt          # Python-Abhängigkeiten (Laufzeit)
-│   └── requirements-dev.txt      # + Testabhängigkeiten
+├── pyproject.toml                # Python-Abhängigkeiten (Laufzeit, Gruppe dev: Tests und Lint)
+├── requirements.lock             # daraus erzeugt, mit Hashes (scripts/lock.sh); requirements-dev.lock + dev
 ├── uploads/                      # Belege — als JJJJ/MM/TT/ organisiert (Bind-Mount)
 ├── backups/                      # Backup-Archive (Bind-Mount)
 ├── icons/                        # PWA-Icons (Bind-Mount; beim ersten Start automatisch generiert)
@@ -279,10 +278,12 @@ E-Mail-Versand, Beleg-Upload, belegter Port, Zugriff von anderen Rechnern, Start
 Tests verwenden eine SQLite-In-Memory-Datenbank und benötigen keine laufenden Dienste:
 
 ```bash
-pip install -r docker/requirements-dev.txt
+pip install --require-hashes --no-deps -r requirements-dev.lock
 FLASK_TESTING=1 python -m pytest tests/ -v
 ruff check . && ruff format --check .
 ```
+
+Nach einer Änderung der Abhängigkeiten in `pyproject.toml` beide Lock-Dateien neu schreiben: `mise x uv@0.13.10 -- bash scripts/lock.sh`.
 
 CI lässt dieselbe Suite zusätzlich gegen MariaDB laufen (die Version aus `docker-compose.yml`; strikter Modus, echte IDs und Fremdschlüssel). Lokal mit einer Wegwerf-Datenbank, die Tests leeren jede Tabelle: `TEST_DATABASE_URL=mysql+pymysql://user:pass@127.0.0.1:3306/db python -m pytest`.
 
@@ -571,10 +572,12 @@ Email sending, receipt uploads, a busy port, access from other machines, web and
 Tests use an in-memory SQLite database and require no running services:
 
 ```bash
-pip install -r docker/requirements-dev.txt
+pip install --require-hashes --no-deps -r requirements-dev.lock
 FLASK_TESTING=1 python -m pytest tests/ -v
 ruff check . && ruff format --check .
 ```
+
+After a dependency change in `pyproject.toml`, rewrite both lock files: `mise x uv@0.13.10 -- bash scripts/lock.sh`.
 
 CI also runs the same suite against MariaDB (the version `docker-compose.yml` pins; strict mode, real ids and foreign keys). Locally, with a throwaway database, since the tests empty every table: `TEST_DATABASE_URL=mysql+pymysql://user:pass@127.0.0.1:3306/db python -m pytest`.
 

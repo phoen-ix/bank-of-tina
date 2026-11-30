@@ -1,4 +1,33 @@
-# Lint and format config only (the app is not a package): ruff check . && ruff format --check .
+[project]
+name = "bank-of-tina"
+version = "0"
+description = "Self-hosted shared-expense tracker for a small office (Flask, MariaDB)."
+requires-python = ">=3.15"
+dependencies = [
+    "Flask>=3.1.3",
+    "Flask-SQLAlchemy>=3.1.1",
+    "SQLAlchemy>=2.0,<2.2",
+    "Flask-WTF>=1.3.0",
+    "Werkzeug>=3.1.9",
+    "gunicorn>=26.2.0",
+    # 4.x removed BackgroundScheduler
+    "APScheduler>=3.11,<4",
+    "PyMySQL>=1.2.3",
+    # zoneinfo data that doesn't depend on the OS (Debian moved US/Eastern & co. to tzdata-legacy)
+    "tzdata>=2025.2",
+    "Pillow>=13.0,<14",
+    "Flask-Limiter>=4.1.1",
+    "Flask-Migrate>=4.1.0",
+    "alembic>=1.13,<2",
+    "Flask-Babel>=4.0,<5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1",
+    "ruff==0.17.6",
+]
+
 [tool.ruff]
 target-version = "py315"
 line-length = 120

@@ -16,6 +16,7 @@ README.md
 CLAUDE.md
 docker-compose.yml
 tests/
+requirements-dev.lock
 
 # Python artefacts
 *.pyc

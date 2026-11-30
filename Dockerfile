@@ -7,8 +7,8 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends mariadb-client curl && rm -rf /var/lib/apt/lists/*
 
 # Install dependencies (changes infrequently)
-COPY docker/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements.lock .
+RUN pip install --require-hashes --no-deps --no-cache-dir -r requirements.lock
 
 # Copy application code (changes frequently — last). It stays owned by root so
 # the running app can't modify itself; bytecode is compiled here for the same reason.
