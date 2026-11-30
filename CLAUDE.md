@@ -94,8 +94,9 @@ On the fleet VM, Docker runs go through the fleet's `slot` gate (`slot heavy ban
 - No login: compose publishes `${BIND_ADDRESS:-127.0.0.1}:5000`. `BEHIND_PROXY=1` enables `ProxyFix` for
   exactly one reverse proxy.
 - `/uploads`, `/backups` and `/app/static/icons` are bind mounts: clear their contents, never `rmtree`
-  the directories. App code in the image is root-owned; the entrypoint fixes mount ownership, then
-  drops to `appuser` (UID 1000) via gosu.
+  the directories. App code in the image is root-owned; the app runs as UID 1000 from the start (no
+  entrypoint, no gosu), so the host directories must belong to UID 1000 (`backups/` and `icons/` ship a
+  `.gitkeep` so a clone has them; Docker would create missing ones as root).
 - A file path built from request data goes through `helpers.path_inside()`; validate names with
   `re.fullmatch` (`$` also matches before a trailing newline).
 - The image has `mariadb` / `mariadb-dump` (the `mysql*` names don't exist on trixie). The DB password

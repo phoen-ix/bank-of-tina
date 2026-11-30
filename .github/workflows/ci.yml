@@ -100,12 +100,11 @@ jobs:
       - name: Check database client tools
         run: docker run --rm --entrypoint sh bank-of-tina:ci -c 'command -v mariadb && command -v mariadb-dump && mariadb --help | grep -q -- --sandbox'
 
-      # Settings -> App Icon rewrites the icon files in place: a root-owned file
-      # left by an older root-run version must become appuser's at start.
-      - name: Check the entrypoint hands old icon files to appuser
+      # The app runs as uid 1000 and writes only to these (a named volume takes the image's owner).
+      - name: Check the image runs as uid 1000 and owns its writable directories
         run: |
-          docker run --rm -u 0 -v bot-ci-icons:/app/static/icons --entrypoint touch bank-of-tina:ci /app/static/icons/icon-192.png
-          test "$(docker run --rm -v bot-ci-icons:/app/static/icons bank-of-tina:ci stat -c %U /app/static/icons/icon-192.png)" = appuser
+          test "$(docker run --rm --entrypoint id bank-of-tina:ci -u)" = 1000
+          test "$(docker run --rm --entrypoint stat bank-of-tina:ci -c %u /uploads /backups /app/static/icons | sort -u)" = 1000
 
   # The docs tour as a render check: every screen the README shows, in English
   # only (the German set runs locally), against the built image - fails on a

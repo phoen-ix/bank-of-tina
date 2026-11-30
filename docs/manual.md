@@ -157,7 +157,7 @@ docker compose build && docker compose up -d
 ### Reset everything ⚠️ (deletes all data)
 ```bash
 docker compose down
-rm -rf mariadb-data/ uploads/*/ icons/
+rm -rf mariadb-data/ uploads/*/ icons/*
 docker compose up -d
 ```
 
@@ -166,7 +166,7 @@ docker compose up -d
 | Problem | Steps |
 |---------|-------|
 | Emails not sending | Check Settings → Email; verify SMTP credentials; check logs |
-| Receipt upload fails | Check `chmod 755 uploads/`; verify file is JPG/PNG/PDF |
+| Receipt upload fails | `uploads/` must belong to UID 1000 (`sudo chown -R 1000:1000 uploads/`); verify file is JPG/PNG/PDF |
 | Port 5000 in use | Change the host port in `docker-compose.yml` (`"${BIND_ADDRESS:-127.0.0.1}:8080:5000"`) |
 | App not reachable from other machines | The port is published on `127.0.0.1` by default — use a reverse proxy or set `BIND_ADDRESS=0.0.0.0` (see [Quick Start](../README.md#access-from-other-machines)) |
 | Web container won't start | `docker compose logs web` — the app retries DB connections up to 5 times with exponential backoff on startup; check db logs if all retries fail |

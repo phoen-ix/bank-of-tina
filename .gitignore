@@ -9,11 +9,14 @@ database/
 uploads/*
 !uploads/.gitkeep
 
-# Backups
-backups/
+# Backups (the directory is kept: it must exist, owned by the app's uid 1000, before the first start)
+/backups/*
+!/backups/.gitkeep
 
-# PWA icons
-icons/
+# PWA icons (generated at the first start; the root directory is kept like backups/)
+/icons/*
+!/icons/.gitkeep
+app/static/icons/
 
 # Python
 __pycache__/

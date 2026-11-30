@@ -173,6 +173,7 @@ python3 -c "import secrets; print(secrets.token_hex(32))"
 ```bash
 docker compose up -d
 ```
+Die App läuft als UID 1000 und schreibt in `uploads/`, `backups/` und `icons/` (im Repository enthalten). Gehört der Klon einem anderen Benutzer: `sudo chown -R 1000:1000 uploads backups icons`.
 
 SMTP-Zugangsdaten und der E-Mail-Zeitplan werden danach in der App unter **Einstellungen** konfiguriert, ohne Neustart.
 
@@ -223,8 +224,7 @@ bank-of-tina/
 ├── docs/                         # Bedienungsanleitung (manual.de.md, manual.md), screenshots/ (Galerie) und history.md
 ├── docker/
 │   ├── requirements.txt          # Python-Abhängigkeiten (Laufzeit)
-│   ├── requirements-dev.txt      # + Testabhängigkeiten
-│   └── entrypoint.sh             # Docker-Entrypoint: Bind-Mount-Rechte und Benutzer-Switch
+│   └── requirements-dev.txt      # + Testabhängigkeiten
 ├── uploads/                      # Belege — als JJJJ/MM/TT/ organisiert (Bind-Mount)
 ├── backups/                      # Backup-Archive (Bind-Mount)
 ├── icons/                        # PWA-Icons (Bind-Mount; beim ersten Start automatisch generiert)
@@ -253,7 +253,7 @@ bank-of-tina/
 - **Rücksprung nur auf die eigene Seite**: nach einer Aktion leitet die App nur auf einen Referrer desselben Hosts zurück.
 - **Sichere Suchabfragen**: SQL-Wildcards (`%`, `_`) in Benutzereingaben werden escapt, bevor ILIKE-Muster entstehen.
 - **SMTP**: Server-Zertifikate werden immer geprüft; Verbindungen verwenden ein 30-Sekunden-Timeout.
-- **Container**: startet als Root nur, um die Rechte der Bind-Mount-Verzeichnisse zu korrigieren, und wechselt sofort via `gosu` zu `appuser` (UID 1000). Der App-Code gehört Root; der Prozess kann nur in `uploads/`, `backups/` und die Icons schreiben.
+- **Container**: läuft von Anfang an als UID 1000. Der App-Code gehört Root; der Prozess kann nur in `uploads/`, `backups/` und die Icons schreiben.
 - **Rate-Limiting** pro Route auf schreibintensiven Endpunkten.
 - **Betrieb**:
   - einen starken, zufälligen `SECRET_KEY` in der `.env`-Datei setzen und die `.env` niemals committen (sie ist in `.gitignore`)
@@ -511,6 +511,7 @@ python3 -c "import secrets; print(secrets.token_hex(32))"
 ```bash
 docker compose up -d
 ```
+The app runs as UID 1000 and writes to `uploads/`, `backups/` and `icons/` (part of the repository). If the clone belongs to another user: `sudo chown -R 1000:1000 uploads backups icons`.
 
 SMTP credentials and the email schedule are then configured inside the app under **Settings**, with no restart.
 
@@ -543,7 +544,7 @@ The common tasks step by step with screenshots, from "Adding Users" to "Switchin
 - **Redirects stay on site**: after an action the app only redirects back to a referrer on the same host.
 - **Safe search queries**: SQL wildcards (`%`, `_`) in user search input are escaped before building ILIKE patterns.
 - **SMTP**: server certificates are always verified; connections use a 30-second timeout.
-- **Container**: starts as root only to fix bind-mount directory ownership, then immediately drops to `appuser` (UID 1000) via `gosu`. The app code is owned by root, so the process can only write to `uploads/`, `backups/` and the icons.
+- **Container**: runs as UID 1000 from the start. The app code is owned by root, so the process can only write to `uploads/`, `backups/` and the icons.
 - **Rate limiting** per route on write-heavy endpoints (user add, transaction add, send-now, backup create/restore).
 - **Operations**:
   - set a strong, random `SECRET_KEY` in your `.env` file and never commit it (it is in `.gitignore`)
