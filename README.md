@@ -275,7 +275,7 @@ E-Mail-Versand, Beleg-Upload, belegter Port, Zugriff von anderen Rechnern, Start
 
 ## Tests ausführen
 
-Tests verwenden eine SQLite-In-Memory-Datenbank und benötigen keine laufenden Dienste:
+Tests verwenden eine SQLite-In-Memory-Datenbank und benötigen keine laufenden Dienste. Jeder Lauf misst die Abdeckung von `app/` und schlägt unter 85 % fehl; einzelne Testdateien laufen mit `--no-cov`:
 
 ```bash
 pip install --require-hashes --no-deps -r requirements-dev.lock
@@ -287,7 +287,7 @@ Nach einer Änderung der Abhängigkeiten in `pyproject.toml` beide Lock-Dateien 
 
 CI lässt dieselbe Suite zusätzlich gegen MariaDB laufen (die Version aus `docker-compose.yml`; strikter Modus, echte IDs und Fremdschlüssel). Lokal mit einer Wegwerf-Datenbank, die Tests leeren jede Tabelle: `TEST_DATABASE_URL=mysql+pymysql://user:pass@127.0.0.1:3306/db python -m pytest`.
 
-Die Tests decken Hilfsfunktionen, Modelle, Routen, Einstellungen, Diagramme, Health-Check, E-Mail-Erstellung und -Versand, Backup/Restore, Salden und Zeitzonen, Eingabeprüfung, gerenderte Seiten und Internationalisierung ab. Wie viele es sind: `python -m pytest --collect-only -q | tail -1`.
+Die Tests decken Hilfsfunktionen, Modelle, Routen, Einstellungen, Diagramme, Health-Check, E-Mail-Erstellung und -Versand, Backup/Restore, Salden und Zeitzonen, Eingabeprüfung, gerenderte Seiten und Internationalisierung ab. Wie viele es sind: `python -m pytest --collect-only -q --no-cov | tail -1`.
 
 ### E2E
 
@@ -570,7 +570,7 @@ Email sending, receipt uploads, a busy port, access from other machines, web and
 
 ## Running Tests
 
-Tests use an in-memory SQLite database and require no running services:
+Tests use an in-memory SQLite database and require no running services. Every run measures the coverage of `app/` and fails below 85 %; a single test file runs with `--no-cov`:
 
 ```bash
 pip install --require-hashes --no-deps -r requirements-dev.lock
@@ -582,7 +582,7 @@ After a dependency change in `pyproject.toml`, rewrite both lock files: `mise x 
 
 CI also runs the same suite against MariaDB (the version `docker-compose.yml` pins; strict mode, real ids and foreign keys). Locally, with a throwaway database, since the tests empty every table: `TEST_DATABASE_URL=mysql+pymysql://user:pass@127.0.0.1:3306/db python -m pytest`.
 
-The tests cover helpers, models, routes, settings, analytics, health check, email building and sending, backup/restore, balances and timezones, input validation, rendered pages, and internationalization. To count them: `python -m pytest --collect-only -q | tail -1`.
+The tests cover helpers, models, routes, settings, analytics, health check, email building and sending, backup/restore, balances and timezones, input validation, rendered pages, and internationalization. To count them: `python -m pytest --collect-only -q --no-cov | tail -1`.
 
 ### E2E
 
