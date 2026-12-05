@@ -9,7 +9,7 @@ then English); the user manual is `docs/manual.de.md` / `docs/manual.md`.
 
 ```bash
 pip install --require-hashes --no-deps -r requirements-dev.lock  # deps: pyproject.toml
-mise x uv@0.13.10 -- bash scripts/lock.sh           # after a pyproject.toml change: rewrite both locks
+mise x uv@0.13.13 -- bash scripts/lock.sh           # after a pyproject.toml change: rewrite both locks
 FLASK_TESTING=1 python -m pytest tests/ -v          # SQLite in-memory, no services needed; coverage of app/ held at 85 %
 TEST_DATABASE_URL=mysql+pymysql://u:p@127.0.0.1:24106/db python -m pytest  # throwaway MariaDB (CI job test-mariadb)
 python -m pytest --no-cov tests/test_health.py      # a subset: `--no-cov`, or the coverage gate fails it

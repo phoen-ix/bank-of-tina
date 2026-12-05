@@ -283,7 +283,7 @@ FLASK_TESTING=1 python -m pytest tests/ -v
 ruff check . && ruff format --check .
 ```
 
-Nach einer Änderung der Abhängigkeiten in `pyproject.toml` beide Lock-Dateien neu schreiben: `mise x uv@0.13.10 -- bash scripts/lock.sh`.
+Nach einer Änderung der Abhängigkeiten in `pyproject.toml` beide Lock-Dateien neu schreiben: `mise x uv@0.13.13 -- bash scripts/lock.sh`.
 
 CI lässt dieselbe Suite zusätzlich gegen MariaDB laufen (die Version aus `docker-compose.yml`; strikter Modus, echte IDs und Fremdschlüssel). Lokal mit einer Wegwerf-Datenbank, die Tests leeren jede Tabelle: `TEST_DATABASE_URL=mysql+pymysql://user:pass@127.0.0.1:3306/db python -m pytest`.
 
@@ -578,7 +578,7 @@ FLASK_TESTING=1 python -m pytest tests/ -v
 ruff check . && ruff format --check .
 ```
 
-After a dependency change in `pyproject.toml`, rewrite both lock files: `mise x uv@0.13.10 -- bash scripts/lock.sh`.
+After a dependency change in `pyproject.toml`, rewrite both lock files: `mise x uv@0.13.13 -- bash scripts/lock.sh`.
 
 CI also runs the same suite against MariaDB (the version `docker-compose.yml` pins; strict mode, real ids and foreign keys). Locally, with a throwaway database, since the tests empty every table: `TEST_DATABASE_URL=mysql+pymysql://user:pass@127.0.0.1:3306/db python -m pytest`.
 
